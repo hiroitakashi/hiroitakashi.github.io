@@ -18,7 +18,7 @@
 import sys, re, json, glob, os, statistics, collections, unicodedata
 import pymupdf as fitz
 
-HEAD_RE = re.compile(r'^(第[一二三四五六七八九十百千〇0-9０-９]+[章部巻話幕篇編]|序章?|終章|序|跋|あとがき|後書き?|エピローグ|プロローグ|最終章|間章|附録|付録|作者覚書|著者あとがき)(　.*)?$')
+HEAD_RE = re.compile(r'^(第[一二三四五六七八九十百千〇0-9０-９]+[章部巻話幕篇編]|序章?|終章|序|人物|登場人物|跋|あとがき|後書き?|エピローグ|プロローグ|最終章|間章|附録|付録|作者覚書|著者あとがき)(　.*)?$')
 SEP_RE = re.compile(r'^[＊\*◇◆※☆★・　\s]+$')
 OPEN = set('「『（【〔〈《［｛')
 CLOSE_END = set('。」』）】〕〉》！？…―')
