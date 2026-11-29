@@ -59,10 +59,10 @@ def extract(src):
 
 
 def num_kanji(s):
-    """算用数字を漢数字に（2026年10月 → 二〇二六年十月）。年は1字ずつ、それ以外は十の位取り。"""
+    """算用数字を漢数字に（2026年10月 → 二〇二六年十月）。3桁以上は1字ずつ、それ以外は十の位取り（40年 → 四十年）。"""
     def one(m):
         n, after = m.group(0), s[m.end():m.end() + 1]
-        if after == '年' or len(n) >= 3:
+        if len(n) >= 3:
             return ''.join(KAN[int(c)] for c in n)
         v = int(n)
         if v < 10: return KAN[v]

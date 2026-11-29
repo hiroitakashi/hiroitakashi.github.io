@@ -6,6 +6,8 @@
 - 原稿は tools/tsurumi/epNN.txt（1話1ファイル）。1行目＝「第○話」、2行目＝題、3行目から本文。
   全角空白で始まる行は字下げの段落、「で始まる行は会話、＊だけの行は場面の区切り、
   最後の「（第○話　了）」は下寄せ。本文の算用数字は組むときに漢数字になる。
+- 第一話の前に tools/tsurumi/prologue.txt（序と人物紹介）を置く。「序」「人物」だけの行が章の始まり、
+  次の行が題。「■名前」の行は人物紹介の名前（太字）。話数（奥付の「第一話〜」）には数えない。
 - 新しい話を足すときは epNN.txt を置いてこのスクリプトを流し直すだけ。表紙・目次・しおり・奥付も作り直す。
 - 組版は tools/yoko_to_tate.py と同じ（Chromium＋Noto Serif CJK JP、A5・右綴じ、算用数字のノンブル）。
 """
@@ -21,8 +23,33 @@ TITLE = '鶴見川物語'
 OUT = os.path.join(ROOT, 'files', 'pdf-tsurumi.pdf')
 
 
+FRONT = os.path.join(HERE, 'prologue.txt')
+FRONT_LABELS = ('序', '人物')
+
+
+def load_front():
+    items, nch = [], 0
+    if not os.path.exists(FRONT):
+        return items, 0
+    lines = [l.rstrip('\n') for l in open(FRONT, encoding='utf-8') if l.strip()]
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s in FRONT_LABELS:
+            items += [{'k': 'label', 't': s}, {'k': 'title', 't': lines[i + 1].strip()}]
+            nch += 1; i += 2; continue
+        if s == '＊':
+            items.append({'k': 'sep'})
+        elif s.startswith('■'):
+            items.append({'k': 'p', 't': '@@NM@@' + s[1:], 'indent': False})
+        else:
+            items.append({'k': 'p', 't': s, 'indent': lines[i].startswith('　')})
+        i += 1
+    return items, nch
+
+
 def load():
-    items = []
+    items, nfront = load_front()
     files = sorted(glob.glob(os.path.join(HERE, 'ep*.txt')))
     for f in files:
         lines = [l.rstrip('\n') for l in open(f, encoding='utf-8')]
@@ -37,7 +64,7 @@ def load():
                 items.append({'k': 'end', 't': s})
             else:
                 items.append({'k': 'p', 't': s, 'indent': l.startswith('　')})
-    return items, len(files)
+    return items, len(files), nfront
 
 
 def body_html(items, pages, nep):
@@ -51,6 +78,8 @@ def body_html(items, pages, nep):
             {'k': 'colo', 't': "Yellowman's Room", 'size': 9}]
     h = Y.build_html(tmp, pages)
     h = re.sub(r'<p>@@END@@(.*?)</p>', lambda m: f'<p class="end">{m.group(1)}</p>', h)
+    h = re.sub(r'<p>@@NM@@(.*?)</p>', lambda m: f'<p class="nm">{m.group(1)}</p>', h)
+    h = h.replace('</style>', '.nm{font-weight:700;margin-right:1.2em;letter-spacing:.1em}</style>', 1)
     return h
 
 
@@ -113,14 +142,14 @@ svg{position:absolute;left:0;top:0;width:148mm;height:210mm}
 
 
 def main():
-    items, nep = load()
+    items, nep, nfront = load()
     with tempfile.TemporaryDirectory() as td:
         cov = os.path.join(td, 'cover.pdf')
         render_html(COVER, cov, footer=False)
         tmp = os.path.join(td, 'body.pdf')
         render_html(body_html(items, None, nep), tmp)
         pages = Y.chapter_pages(tmp)
-        assert len(pages) == nep, (pages, nep)
+        assert len(pages) == nep + nfront, (pages, nep, nfront)
         render_html(body_html(items, pages, nep), tmp)
         assert Y.chapter_pages(tmp) == pages
         d, c = fitz.open(tmp), fitz.open(cov)
