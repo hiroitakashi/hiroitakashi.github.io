@@ -8,6 +8,7 @@
   最後の「（第○話　了）」は下寄せ。本文の算用数字は組むときに漢数字になる。
 - 第一話の前に tools/tsurumi/prologue.txt（序と人物紹介）を置く。「序」「人物」だけの行が章の始まり、
   次の行が題。「■名前」の行は人物紹介の名前（太字）。話数（奥付の「第一話〜」）には数えない。
+- ルビは ｜漢字《よみ》 と書く（例 ｜競馬式《こまくらべ》）。
 - 新しい話を足すときは epNN.txt を置いてこのスクリプトを流し直すだけ。表紙・目次・しおり・奥付も作り直す。
 - 組版は tools/yoko_to_tate.py と同じ（Chromium＋Noto Serif CJK JP、A5・右綴じ、算用数字のノンブル）。
 """
@@ -79,7 +80,8 @@ def body_html(items, pages, nep):
     h = Y.build_html(tmp, pages)
     h = re.sub(r'<p>@@END@@(.*?)</p>', lambda m: f'<p class="end">{m.group(1)}</p>', h)
     h = re.sub(r'<p>@@NM@@(.*?)</p>', lambda m: f'<p class="nm">{m.group(1)}</p>', h)
-    h = h.replace('</style>', '.nm{font-weight:700;margin-right:1.2em;letter-spacing:.1em}</style>', 1)
+    h = re.sub(r'｜([^《｜<]+)《([^》<]+)》', r'<ruby>\1<rt>\2</rt></ruby>', h)   # ｜漢字《よみ》でルビ
+    h = h.replace('</style>', '.nm{font-weight:700;margin-right:1.2em;letter-spacing:.1em}ruby rt{font-size:.5em}</style>', 1)
     return h
 
 
