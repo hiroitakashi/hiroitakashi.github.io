@@ -1,0 +1,68 @@
+# 更新したページを IndexNow（Bing・Yahoo!検索の一部・DuckDuckGo・Yandex・Naver など）に知らせる。
+# main に push されるたびに、変わった .html と sitemap.xml の新しい日付のページを送る。
+# 鍵は 10e423a2c54058c0bf789902584a71df.txt（リポジトリのいちばん上。消さないこと）。
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - name: GitHub Pages の公開を待つ
+        run: sleep 120
+
+      - name: 変わったページを IndexNow に送る
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, urllib.request
+          HOST = "hiroitakashi.github.io"
+          KEY = "10e423a2c54058c0bf789902584a71df"
+          base = f"https://{HOST}/"
+          before = os.environ.get("BEFORE") or ""
+          files, full = [], False
+          try:
+              rng = f"{before}..HEAD" if before and not set(before) <= {"0"} else "HEAD~1..HEAD"
+              out = subprocess.run(["git", "diff", "--name-only", rng], capture_output=True, text=True).stdout
+              changed = out.split()
+              files = [f for f in changed if f.endswith(".html")]
+              full = ".github/workflows/indexnow.yml" in changed
+          except Exception:
+              pass
+          skip = {"google6642eb6d4ee4a7ad.html", "youtube.html"}
+          urls = set()
+          for f in files:
+              if f in skip or f.startswith("lib/") or not os.path.exists(f):
+                  continue
+              urls.add(base if f == "index.html" else base + f)
+          if full or os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+              sm = open("sitemap.xml", encoding="utf-8").read()
+              urls.update(re.findall(r"<loc>([^<]+)</loc>", sm))
+          if not urls:
+              print("送るページはありません")
+              raise SystemExit(0)
+          body = json.dumps({"host": HOST, "key": KEY,
+                             "keyLocation": f"{base}{KEY}.txt",
+                             "urlList": sorted(urls)[:10000]}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
+                                       headers={"Content-Type": "application/json; charset=utf-8"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  print("IndexNow", r.status, len(urls), "件")
+          except urllib.error.HTTPError as e:
+              print("IndexNow", e.code, e.read()[:300])
+          for u in sorted(urls):
+              print(" ", u)
+          PY
