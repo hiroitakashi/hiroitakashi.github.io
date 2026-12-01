@@ -85,7 +85,7 @@ def body_html(items, pages, nep):
     h = re.sub(r'<p>@@END@@(.*?)</p>', lambda m: f'<p class="end">{m.group(1)}</p>', h)
     h = re.sub(r'<p>@@NM@@(.*?)</p>', lambda m: f'<p class="nm">{m.group(1)}</p>', h)
     h = re.sub(r'｜([^《｜<]+)《([^》<]+)》', r'<ruby>\1<rt>\2</rt></ruby>', h)   # ｜漢字《よみ》でルビ
-    h = h.replace('</style>', '.nm{font-weight:700;margin-right:1.2em;letter-spacing:.1em}ruby rt{font-size:.5em}</style>', 1)
+    h = h.replace('</style>', '.nm{font-weight:700;margin-right:1.85em;letter-spacing:.1em}h1+.nm,.tt+.nm,.nm:first-of-type{margin-right:0}ruby rt{font-size:.5em}</style>', 1)
     return h
 
 
