@@ -6,7 +6,7 @@
 - 原稿は tools/tsurumi/epNN.txt（1話1ファイル）。1行目＝「第○話」、2行目＝題、3行目から本文。
   全角空白で始まる行は字下げの段落、「で始まる行は会話、＊だけの行は場面の区切り、
   最後の「（第○話　了）」は下寄せ。本文の算用数字は組むときに漢数字になる。
-- 第一話の前に tools/tsurumi/prologue.txt（序と人物紹介）を置く。「序」「人物」だけの行が章の始まり、
+- 第一話の前に tools/tsurumi/prologue.txt（序と人物紹介）を置く。「序」「人物」だけの行が章の始まり（「主な登場人物」は題の行なしの1行見出し）、
   次の行が題。「■名前」の行は人物紹介の名前（太字）。話数（奥付の「第一話〜」）には数えない。
 - ルビは ｜漢字《よみ》 と書く（例 ｜競馬式《こまくらべ》）。
 - 新しい話を足すときは epNN.txt を置いてこのスクリプトを流し直すだけ。表紙・目次・しおり・奥付も作り直す。
@@ -25,7 +25,8 @@ OUT = os.path.join(ROOT, 'files', 'pdf-tsurumi.pdf')
 
 
 FRONT = os.path.join(HERE, 'prologue.txt')
-FRONT_LABELS = ('序', '人物')
+FRONT_LABELS = ('序', '人物', '主な登場人物')
+NO_TITLE = ('主な登場人物',)   # 題の行を持たない見出し（1行で出す）
 
 
 def load_front():
@@ -37,6 +38,9 @@ def load_front():
     while i < len(lines):
         s = lines[i].strip()
         if s in FRONT_LABELS:
+            if s in NO_TITLE:
+                items += [{'k': 'label', 't': s}, {'k': 'title', 't': ''}]
+                nch += 1; i += 1; continue
             items += [{'k': 'label', 't': s}, {'k': 'title', 't': lines[i + 1].strip()}]
             nch += 1; i += 2; continue
         if s == '＊':
@@ -160,7 +164,7 @@ def main():
         p0.show_pdf_page(p0.rect, c, 0, keep_proportion=False)
         labs = [i['t'] for i in items if i['k'] == 'label']
         tts = [items[k + 1]['t'] for k, i in enumerate(items) if i['k'] == 'label']
-        d.set_toc([[1, TITLE, 1], [2, '目次', 2]] + [[2, f'{a}　{b}', p] for a, b, p in zip(labs, tts, pages)])
+        d.set_toc([[1, TITLE, 1], [2, '目次', 2]] + [[2, f'{a}　{b}'.rstrip('　'), p] for a, b, p in zip(labs, tts, pages)])
         d.set_metadata({'title': TITLE, 'author': '廣居隆史', 'producer': 'tools/tsurumi/build.py'})
         d.save(OUT, garbage=4, deflate=True)
         print(OUT, len(d), 'pages; episodes at', pages)
