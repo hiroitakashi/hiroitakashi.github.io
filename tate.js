@@ -199,9 +199,9 @@ function paperNoise(){
   for(let i=0;i<46;i++){const px=R()*S,py=R()*S,r=18+R()*60,dark=R()<.6,a=dark?.015+R()*.025:.035+R()*.045;
     wrap(()=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,dark?"rgba(120,92,55,"+a+")":"rgba(255,251,238,"+a+")");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)})}
   x.lineCap="round";
-  for(let i=0;i<230;i++){const px=R()*S,py=R()*S,ang=R()*Math.PI*2,len=5+R()*28,bend=(R()-.5)*len*.8,lt=R()<.62;
+  for(let i=0;i<400;i++){const px=R()*S,py=R()*S,ang=R()*Math.PI*2,len=8+R()*40,bend=(R()-.5)*len*.8,lt=R()<.62;
     const ex=px+Math.cos(ang)*len,ey=py+Math.sin(ang)*len,mx=(px+ex)/2-Math.sin(ang)*bend,my=(py+ey)/2+Math.cos(ang)*bend;
-    const col=lt?"rgba(255,253,244,"+(.22+R()*.3)+")":"rgba(105,80,48,"+(.07+R()*.1)+")",lw=.35+R()*.8;
+    const col=lt?"rgba(255,253,244,"+(.45+R()*.4)+")":"rgba(105,80,48,"+(.12+R()*.14)+")",lw=.45+R()*1.1;
     wrap(()=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(mx,my,ex,ey);x.stroke()})}
   const im=x.getImageData(0,0,S,S),d=im.data;
   for(let j=0;j<d.length;j+=4){if(R()<.5){const v=R()<.5?70:255,a=R()*9;const t=a/255,o=d[j+3]/255,na=t+o*(1-t);if(na>0){for(let k=0;k<3;k++)d[j+k]=(v*t+d[j+k]*o*(1-t))/na;d[j+3]=na*255}}}
