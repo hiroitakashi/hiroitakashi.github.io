@@ -191,10 +191,22 @@ function paginate(data,P){
 let noise=null;
 function paperNoise(){
   if(noise)return noise;
-  const c=document.createElement("canvas");c.width=c.height=128;
-  const x=c.getContext("2d"),im=x.createImageData(128,128),d=im.data;
-  for(let j=0;j<d.length;j+=4){const v=Math.random();d[j]=d[j+1]=d[j+2]=v<.5?60:255;d[j+3]=Math.random()*10}
-  x.putImageData(im,0,0);noise=c;return c;
+  noise=(function(){
+  /* 和紙の地：256px四方の継ぎ目のない模様（雲のようなむら＋楮の繊維＋細かなざらつき） */
+  const S=256,c=document.createElement("canvas");c.width=c.height=S;
+  const x=c.getContext("2d");let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+  const wrap=f=>{for(const dx of [-S,0,S])for(const dy of [-S,0,S]){x.save();x.translate(dx,dy);f();x.restore()}};
+  for(let i=0;i<46;i++){const px=R()*S,py=R()*S,r=18+R()*60,dark=R()<.6,a=dark?.015+R()*.025:.035+R()*.045;
+    wrap(()=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,dark?"rgba(120,92,55,"+a+")":"rgba(255,251,238,"+a+")");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)})}
+  x.lineCap="round";
+  for(let i=0;i<230;i++){const px=R()*S,py=R()*S,ang=R()*Math.PI*2,len=5+R()*28,bend=(R()-.5)*len*.8,lt=R()<.62;
+    const ex=px+Math.cos(ang)*len,ey=py+Math.sin(ang)*len,mx=(px+ex)/2-Math.sin(ang)*bend,my=(py+ey)/2+Math.cos(ang)*bend;
+    const col=lt?"rgba(255,253,244,"+(.22+R()*.3)+")":"rgba(105,80,48,"+(.07+R()*.1)+")",lw=.35+R()*.8;
+    wrap(()=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(mx,my,ex,ey);x.stroke()})}
+  const im=x.getImageData(0,0,S,S),d=im.data;
+  for(let j=0;j<d.length;j+=4){if(R()<.5){const v=R()<.5?70:255,a=R()*9;const t=a/255,o=d[j+3]/255,na=t+o*(1-t);if(na>0){for(let k=0;k<3;k++)d[j+k]=(v*t+d[j+k]*o*(1-t))/na;d[j+3]=na*255}}}
+  x.putImageData(im,0,0);return c;
+})();return noise;
 }
 function drawUnit(ctx,u,x,y,size){
   const cy=y+size/2;
@@ -228,7 +240,7 @@ function drawItems(ctx,items,x,top,size,bold){
 }
 function drawPage(ctx,page,P,scale,index){
   ctx.save();ctx.scale(scale,scale);
-  ctx.fillStyle="rgb(248,241,222)";ctx.fillRect(0,0,P.W,P.H);
+  ctx.fillStyle="rgb(236,225,201)";ctx.fillRect(0,0,P.W,P.H);
   try{ctx.fillStyle=ctx.createPattern(paperNoise(),"repeat");ctx.fillRect(0,0,P.W,P.H)}catch(e){}
   ctx.fillStyle=INK;ctx.textAlign="center";ctx.textBaseline="middle";
   for(const ln of page.lines){
