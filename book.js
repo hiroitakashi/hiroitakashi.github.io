@@ -13,23 +13,7 @@
    使い方：BookReader.open(入れ物の要素, {src:"files/pdf-xxx.pdf", text:"files/text-xxx.json", cover:"表紙画像", key:"xxx", title:"題名"}) → {close()} */
 (function(){
 "use strict";
-const PAPER=[236,225,201];               /* 紙の色（生成りの和紙。2026-12-03 本人の指示で少し暗く） */
-let WASHI=null;const washi=()=>WASHI||(WASHI=(function(){
-  /* 和紙の地：256px四方の継ぎ目のない模様（雲のようなむら＋楮の繊維＋細かなざらつき） */
-  const S=256,c=document.createElement("canvas");c.width=c.height=S;
-  const x=c.getContext("2d");let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
-  const wrap=f=>{for(const dx of [-S,0,S])for(const dy of [-S,0,S]){x.save();x.translate(dx,dy);f();x.restore()}};
-  for(let i=0;i<46;i++){const px=R()*S,py=R()*S,r=18+R()*60,dark=R()<.6,a=dark?.015+R()*.025:.035+R()*.045;
-    wrap(()=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,dark?"rgba(120,92,55,"+a+")":"rgba(255,251,238,"+a+")");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)})}
-  x.lineCap="round";
-  for(let i=0;i<400;i++){const px=R()*S,py=R()*S,ang=R()*Math.PI*2,len=8+R()*40,bend=(R()-.5)*len*.8,lt=R()<.62;
-    const ex=px+Math.cos(ang)*len,ey=py+Math.sin(ang)*len,mx=(px+ex)/2-Math.sin(ang)*bend,my=(py+ey)/2+Math.cos(ang)*bend;
-    const col=lt?"rgba(255,253,244,"+(.45+R()*.4)+")":"rgba(105,80,48,"+(.12+R()*.14)+")",lw=.45+R()*1.1;
-    wrap(()=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(mx,my,ex,ey);x.stroke()})}
-  const im=x.getImageData(0,0,S,S),d=im.data;
-  for(let j=0;j<d.length;j+=4){if(R()<.5){const v=R()<.5?70:255,a=R()*9;const t=a/255,o=d[j+3]/255,na=t+o*(1-t);if(na>0){for(let k=0;k<3;k++)d[j+k]=(v*t+d[j+k]*o*(1-t))/na;d[j+3]=na*255}}}
-  x.putImageData(im,0,0);return c;
-})());
+const PAPER=[244,237,219];               /* 紙の色（生成りの和紙。2026-12-03 暗くしたが読みにくいとのことで明るめに戻した） */
 const PAPER_CSS="rgb("+PAPER.join(",")+")";
 const LIB="lib/pdfjs/";
 let libP=null;
@@ -286,7 +270,6 @@ function open(box,opt){
     ctx.fillStyle=PAPER_CSS;ctx.fillRect(x,y,W,H);
     ctx.restore();
     const c=img(i);if(c)pic(c,x,y);
-    try{ctx.save();ctx.fillStyle=ctx.createPattern(washi(),"repeat");ctx.fillRect(x,y,W,H);ctx.restore()}catch(e){}
     /* 綴じ目（のど）の陰 */
     const g=side==="L"?ctx.createLinearGradient(x+W,0,x+W-W*.12,0):side==="R"?ctx.createLinearGradient(x,0,x+W*.12,0):ctx.createLinearGradient(x+W,0,x+W-W*.05,0);
     g.addColorStop(0,side==="S"?"rgba(60,40,10,.12)":"rgba(60,40,10,.22)");g.addColorStop(1,"rgba(60,40,10,0)");
@@ -640,7 +623,7 @@ function open(box,opt){
   /* ---- 読み込み ---- */
   let outline=[],task=null;
   /* 本文データがあれば本文モード、なければ PDF */
-  const tateP=window.Tate?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="tate.js?v=4";s.onload=res;s.onerror=rej;document.head.append(s)});
+  const tateP=window.Tate?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="tate.js?v=5";s.onload=res;s.onerror=rej;document.head.append(s)});
   (opt.text?Promise.all([fetch(opt.text).then(r=>{if(!r.ok)throw 0;return r.json()}),tateP]).then(([data])=>data):Promise.reject()).then(data=>{
     if(closed)return;
     TEXT=data;doc={text:true};
