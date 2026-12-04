@@ -57,7 +57,7 @@ function workNav(w){const i=WORKS.indexOf(w),pv=WORKS[i-1],nx=WORKS[i+1];return 
 const reader=el("div",{class:"reader",id:"reader"});wl.after(reader);
 document.addEventListener("click",e=>{const a=e.target.closest("#works .work .cover, #works .work .read a.rd");if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;const li=a.closest(".work");if(!li)return;e.preventDefault();if(coarse)goFull();location.hash="r-"+li.id.slice(2)});
 let book=null,bookW=null,bookJs=null;
-const loadBookJs=()=>bookJs||(bookJs=new Promise((res,rej)=>{if(window.BookReader)return res();const s=document.createElement("script");s.src="book.js?v=11";s.onload=res;s.onerror=()=>{bookJs=null;rej()};document.head.append(s)}));
+const loadBookJs=()=>bookJs||(bookJs=new Promise((res,rej)=>{if(window.BookReader)return res();const s=document.createElement("script");s.src="book.js?v=12";s.onload=res;s.onerror=()=>{bookJs=null;rej()};document.head.append(s)}));
 /* 全画面（ブラウザのアドレス欄なども隠す）。Android などでは「本　文」（2026-12-03 本人の指示で「本のように読む」から改名）を押したときに自動で（iPhone の Safari は非対応） */
 const coarse=matchMedia("(pointer:coarse)").matches;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;

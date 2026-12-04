@@ -107,7 +107,7 @@ function open(box,opt){
   let TEXT=null,PG=null,FS=0,fontsReady=Promise.resolve(),coverImg=null,lastLay="";
   /* 朗読の状態。k,c＝いま読んでいるブロックと、その中の文の番号。mark＝読んでいる範囲（ページに印を付ける） */
   const tts={on:false,paused:false,k:0,c:0,seq:0,timer:0,restartT:0,auto:false,relay:false,mark:null,lock:null,cur:-1,u:null,
-    rate:parseFloat(store.get("book:ttsRate"))||1};
+    rate:parseFloat(store.get("book:ttsRate2"))||.9};
   const POSKEY="bookpos:"+(opt.key||opt.src);
   let savedPos=null;try{savedPos=JSON.parse(store.get(POSKEY)||"null")}catch(e){}
   const FSTEPS=[13,14,15,16,17,18,19,20,22,24,26,28,31,34,38,42];
@@ -638,7 +638,7 @@ function open(box,opt){
      一時停止は止めて、つづきはその文の頭から（Android の一時停止がうまく働かないため）。
      読んでいるあいだは画面が消えないようにする（Wake Lock） */
   const SS=window.speechSynthesis,canSpeak=!!(SS&&window.SpeechSynthesisUtterance);
-  const RATES=[.8,1,1.2,1.4,1.7];
+  const RATES=[.8,.9,1,1.15,1.3,1.5];
   const YOMI_ALL=[["女将","おかみ"]];
   const YOMI={tsurumi:[["米饅頭","よねまんじゅう"],["間の宿","あいのしゅく"],["問屋場","といやば"],["御鷹匠","おたかじょう"],["御鷹場","おたかば"],["御鷹","おたか"],["鷹匠","たかじょう"],["御鳥見","おとりみ"],["吾平","ごへい"],["漱斉","そうさい"],["仙岳","せんがく"],["成願寺","じょうがんじ"],["菅沢","すがさわ"],["潮田","うしおだ"],["矢向","やこう"],["新羽","にっぱ"],["渡田","わたりだ"],["生麦","なまむぎ"],["六郷","ろくごう"],["さだ屋","さだや"],["二見台","ふたみだい"],["建功寺","けんこうじ"]]};
   const yomi=YOMI_ALL.concat(YOMI[opt.key]||[]).sort((a,b)=>b[0].length-a[0].length);
@@ -649,9 +649,9 @@ function open(box,opt){
   function chunksOf(k){
     if(chunkCache.has(k))return chunkCache.get(k);
     const b=TEXT.blocks[k]||[];let out=[];
-    if(b[0]==="h")out=[{t:b[1].join("、")+"。",u:0,pre:600,post:700}];
-    else if(b[0]==="s")out=[{t:"",u:0,pre:900}];
-    else if(b[0]==="g")out=[{t:"",u:0,pre:450}];
+    if(b[0]==="h")out=[{t:b[1].join("。　")+"。",u:0,pre:900,post:1300}];
+    else if(b[0]==="s")out=[{t:"",u:0,pre:1500}];
+    else if(b[0]==="g")out=[{t:"",u:0,pre:600}];
     else if(b[0]==="p"){
       const sp=window.Tate.speech(b[2]||""),S=sp.s,cuts=[0];
       const END="。！？!?",CLOSE="」』）)";
@@ -666,25 +666,37 @@ function open(box,opt){
       const segs=[];
       for(let q=0;q+1<cuts.length;q++){
         let a=cuts[q];const z=cuts[q+1];
-        while(z-a>90){const r=S.lastIndexOf("、",a+90);const m=r>a+20?r+1:a+90;segs.push([a,m]);a=m}
+        const ML=maxLen();
+        while(z-a>ML){const r=S.lastIndexOf("、",a+ML);const m=r>a+20?r+1:a+ML;segs.push([a,m]);a=m}
         segs.push([a,z]);
       }
       for(const [a,z] of segs){
         const t=S.slice(a,z);if(!t.trim())continue;
         let u=0;while(u<sp.off.length&&sp.off[u]<a)u++;
-        out.push({t,u,post:120});
+        /* 文と文のあいだに、人が息をつくくらいの間。読点で切ったところは短く */
+        out.push({t,u,post:/[。！？!?」』）)]\s*$/.test(t)?320:90});
       }
-      if(out.length)out[out.length-1].post=380;
+      if(out.length){
+        out[out.length-1].post=/^[「『]/.test(S)?520:700;   /* 段落の終わり（会話の行は少し短く） */
+        if(/^[「『]/.test(S))out[0].pre=150;
+      }
     }
     chunkCache.set(k,out);return out;
   }
   function jaVoices(){try{return SS.getVoices().filter(v=>/^ja/i.test(v.lang)||/日本語|Japanese/i.test(v.name))}catch(e){return[]}}
-  /* 声の選び方：なめらかな声（Natural・拡張など）を先に */
-  function voiceRank(v){return /Natural|Online|Neural|Premium|Enhanced|拡張/i.test(v.name)?0:v.localService?2:1}
+  /* 朗読者は男性の声（本人の指示、2026-12-04）。端末に入っている声のうち、男性で、なめらかな声（Natural・拡張など）を先に。
+     Edge の Keita・Daichi・Naoki（Natural）、iPhone・Mac の Otoya・Hattori、Android の ja-jp-x-jac・jad など */
+  const MALE=/Keita|Daichi|Naoki|Otoya|Hattori|Ichiro|Takumi|Shinji|Kenta|男性|\bmale\b|ja-jp-x-(jac|jad)/i;
+  const FEMALE=/Kyoko|O-?ren|Nanami|Aoi|Mayu|Shiori|Haruka|Ayumi|Sayaka|Mizuki|Hina|Google 日本語|女性|female|ja-jp-x-(htm|jab)/i;
+  const isMale=v=>!!v&&MALE.test(v.name)&&!FEMALE.test(v.name);
+  function voiceRank(v){let r=0;if(isMale(v))r-=10;else if(FEMALE.test(v.name))r+=10;if(/Natural|Online|Neural|Premium|Enhanced|拡張|プレミアム/i.test(v.name))r-=5;return r}
+  const sortedVoices=()=>jaVoices().sort((a,b)=>voiceRank(a)-voiceRank(b));
   function pickVoice(){
-    const vs=jaVoices(),saved=store.get("book:ttsVoice");
-    return vs.find(v=>v.name===saved)||vs.slice().sort((a,b)=>voiceRank(a)-voiceRank(b))[0]||null;
+    const vs=sortedVoices(),saved=store.get("book:ttsVoice2");
+    return vs.find(v=>v.name===saved)||vs[0]||null;
   }
+  /* 一度に渡す長さ：Chrome の Google の声は長いと途中で止まるので短めに。ほかは長めのほうが抑揚が自然 */
+  const maxLen=()=>{const v=pickVoice();return v&&/Google/i.test(v.name)?90:160};
   if(canSpeak)try{SS.getVoices()}catch(e){}
   function ttsUi(){
     ttsBox.classList.toggle("on",tts.on);
@@ -701,6 +713,7 @@ function open(box,opt){
   }
   const onVis=()=>{if(document.visibilityState==="visible"&&tts.on&&!tts.paused)wake(true)};
   document.addEventListener("visibilitychange",onVis);
+  const voiceLabel=v=>v.name.replace(/^Microsoft\s+/,"").replace(/\s*[-–(（].*$/,"").trim()||v.name;
   function silence(){tts.seq++;clearTimeout(tts.timer);clearTimeout(tts.restartT);try{if(SS.speaking||SS.pending)SS.cancel()}catch(e){}}
   /* いま読む文（ブロックの終わりなら次のブロックへ） */
   function curChunk(){
@@ -754,7 +767,12 @@ function open(box,opt){
     for(let j=0;j<cs.length;j++)if(cs[j].u<=pos[1])c=j;
     silence();
     tts.k=pos[0];tts.c=c;tts.on=true;tts.paused=false;tts.cur=cur;
-    if(!jaVoices().length&&!tts.toldVoice){tts.toldVoice=true;say("声が出ないときは、端末の設定で日本語の読み上げの声を入れてください",6000)}
+    if(!tts.toldVoice){
+      tts.toldVoice=true;const v=pickVoice();
+      if(!v)say("声が出ないときは、端末の設定で日本語の読み上げの声を入れてください",6000);
+      else if(!isMale(v))say("この端末には男性の日本語の声がないようです。iPhone は「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「日本語」で Otoya（拡張）を、パソコンは Edge で開くと自然な男性の声（Keita）で読めます",9000);
+      else say("声："+voiceLabel(v),2500);
+    }
     wake(true);ttsUi();speakNext(now!==false);
   }
   function ttsStop(quiet){
@@ -781,14 +799,14 @@ function open(box,opt){
   tStop.addEventListener("click",()=>ttsStop());
   tRate.addEventListener("click",()=>{
     let i=RATES.findIndex(r=>Math.abs(r-tts.rate)<.01);i=(i+1)%RATES.length;
-    tts.rate=RATES[i];store.set("book:ttsRate",String(tts.rate));ttsUi();
+    tts.rate=RATES[i];store.set("book:ttsRate2",String(tts.rate));ttsUi();
     if(tts.on&&!tts.paused){silence();speakNext(true)}
   });
   tVoice.addEventListener("click",()=>{
-    const vs=jaVoices();
+    const vs=sortedVoices();
     if(!vs.length){say("この端末には、ほかの日本語の声がありません",4000);return}
     const nowV=pickVoice(),i=Math.max(0,vs.findIndex(v=>nowV&&v.name===nowV.name)),nv=vs[(i+1)%vs.length];
-    store.set("book:ttsVoice",nv.name);say("声："+nv.name.replace(/\s*\(.*\)$/,""),3000);
+    store.set("book:ttsVoice2",nv.name);chunkCache.clear();say("声："+voiceLabel(nv),3000);
     if(tts.on&&!tts.paused){silence();speakNext(true)}
   });
   /* 読んでいる行の右に細い印 */
