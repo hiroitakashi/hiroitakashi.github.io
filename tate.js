@@ -265,5 +265,12 @@ function allChars(data){
   "目次0123456789…".split("").forEach(c=>s.add(c));
   return[...s].join("");
 }
-window.Tate={paginate,drawPage,allChars,FAMILY,font};
+/* 朗読用：段落の文字列 → 読み上げる文（ルビのある所はルビで読む）と、升目の単位の番号ごとの文中の位置
+   （単位の番号は paginate の位置 [ブロック番号, 単位番号] と同じ数え方） */
+function speech(text){
+  const us=tokens(text,measurer(16));let s="";const off=[];
+  for(const u of us){off.push(s.length);s+=u.g?u.ruby:u.k==="sp"?" ":u.t}
+  return{s,off};
+}
+window.Tate={paginate,drawPage,allChars,speech,FAMILY,font};
 })();

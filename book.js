@@ -78,6 +78,11 @@ function open(box,opt){
   zIn.setAttribute("aria-label","拡大");zOut.setAttribute("aria-label","縮小");zVal.setAttribute("aria-label","元の大きさに戻す");
   zIn.title="拡大";zOut.title="縮小";zVal.title="元の大きさに戻す";
   zoomBox.append(zIn,zVal,zOut);stage.append(zoomBox);
+  /* 朗読のボタン（左下）。本文モードのときだけ出す */
+  const ttsBox=mk("div","book-tts"),tPlay=mk("button","tplay","朗読"),tStop=mk("button","tstop","■"),tRate=mk("button","trate",""),tVoice=mk("button","tvoice","声");
+  tPlay.type=tStop.type=tRate.type=tVoice.type="button";
+  tStop.setAttribute("aria-label","朗読をやめる");tStop.title="朗読をやめる";tRate.title="読む速さ";tVoice.title="声を変える";
+  ttsBox.append(tPlay,tStop,tRate,tVoice);ttsBox.hidden=true;stage.append(ttsBox);
   box.append(stage,foot,hint);
   let hintT=0;
   const say=(t,ms)=>{hint.textContent=t;hint.classList.remove("off");clearTimeout(hintT);hintT=setTimeout(()=>hint.classList.add("off"),ms||3800)};
@@ -100,6 +105,9 @@ function open(box,opt){
   let Z=Math.min(ZMAX,Math.max(ZMIN,parseFloat(store.get("book:zoom"))||1)),TX=0,TY=0,shownCur=-1,toldZoom=false;
   /* 本文モード */
   let TEXT=null,PG=null,FS=0,fontsReady=Promise.resolve(),coverImg=null,lastLay="";
+  /* 朗読の状態。k,c＝いま読んでいるブロックと、その中の文の番号。mark＝読んでいる範囲（ページに印を付ける） */
+  const tts={on:false,paused:false,k:0,c:0,seq:0,timer:0,restartT:0,auto:false,relay:false,mark:null,lock:null,cur:-1,u:null,
+    rate:parseFloat(store.get("book:ttsRate"))||1};
   const POSKEY="bookpos:"+(opt.key||opt.src);
   let savedPos=null;try{savedPos=JSON.parse(store.get(POSKEY)||"null")}catch(e){}
   const FSTEPS=[13,14,15,16,17,18,19,20,22,24,26,28,31,34,38,42];
@@ -145,7 +153,7 @@ function open(box,opt){
       fillToc();
     }else cur=norm(cur);
     TX=TY=0;Z=1;
-    draw();prefetch();changed();
+    tts.relay=true;draw();prefetch();changed();tts.relay=false;
   }
   function fillToc(){
     tocSel.replaceChildren();
@@ -285,6 +293,7 @@ function open(box,opt){
     if(!flip){
       if(spread){paper(cur,ox+W,oy,"R",true);paper(cur+1,ox,oy,"L",true)}
       else paper(cur,ox,oy,"S",true);
+      if(tts.on&&tts.mark&&TEXT)markLines();
     }else drawFlip();
     if(!spread)ctx.restore();
   }
@@ -424,6 +433,9 @@ function open(box,opt){
   function jump(i){finishAnim();flip=null;cur=norm(i);changed()}
   function changed(){
     if(cur!==shownCur){if(shownCur>=0&&Z>1)toStart();shownCur=cur}
+    /* 朗読中に自分でページを動かしたら、そのページの頭から読みなおす */
+    if(tts.on&&!tts.auto&&!tts.relay&&tts.cur>=0&&cur!==tts.cur)ttsMoved();
+    tts.auto=false;tts.cur=cur;
     draw();prefetch();
     if(!N)return;
     if(TEXT){if(PG&&PG.pages[cur])store.set(POSKEY,JSON.stringify(PG.pages[cur].start))}else store.set(KEY,String(cur));
@@ -620,16 +632,194 @@ function open(box,opt){
   window.addEventListener("resize",onResize);
   const ro=window.ResizeObserver?new ResizeObserver(onResize):null;if(ro)ro.observe(stage);
 
+  /* ---- 朗読（ブラウザに入っている日本語の読み上げの声で読む） ----
+     本文データ（files/text-xxx.json）を文ごとに区切って読み、読んでいる所に合わせてページをめくり、
+     読んでいる行の右に細い印を付ける。ルビのある所はルビで読む。読みまちがえやすい語は YOMI で読みを直す。
+     一時停止は止めて、つづきはその文の頭から（Android の一時停止がうまく働かないため）。
+     読んでいるあいだは画面が消えないようにする（Wake Lock） */
+  const SS=window.speechSynthesis,canSpeak=!!(SS&&window.SpeechSynthesisUtterance);
+  const RATES=[.8,1,1.2,1.4,1.7];
+  const YOMI_ALL=[["女将","おかみ"]];
+  const YOMI={tsurumi:[["米饅頭","よねまんじゅう"],["間の宿","あいのしゅく"],["問屋場","といやば"],["御鷹匠","おたかじょう"],["御鷹場","おたかば"],["御鷹","おたか"],["鷹匠","たかじょう"],["御鳥見","おとりみ"],["吾平","ごへい"],["漱斉","そうさい"],["仙岳","せんがく"],["成願寺","じょうがんじ"],["菅沢","すがさわ"],["潮田","うしおだ"],["矢向","やこう"],["新羽","にっぱ"],["渡田","わたりだ"],["生麦","なまむぎ"],["六郷","ろくごう"],["さだ屋","さだや"],["二見台","ふたみだい"],["建功寺","けんこうじ"]]};
+  const yomi=YOMI_ALL.concat(YOMI[opt.key]||[]).sort((a,b)=>b[0].length-a[0].length);
+  const fixRead=t=>{for(const [a,b] of yomi)if(t.includes(a))t=t.split(a).join(b);return t.replace(/[＊*]/g,"")};
+  const cmpPos=(a,b)=>a[0]-b[0]||a[1]-b[1];
+  const chunkCache=new Map();
+  /* ブロックを読む単位に分ける：{t:読む文, u:始まりの単位番号, pre/post:前後の間（ミリ秒）} */
+  function chunksOf(k){
+    if(chunkCache.has(k))return chunkCache.get(k);
+    const b=TEXT.blocks[k]||[];let out=[];
+    if(b[0]==="h")out=[{t:b[1].join("、")+"。",u:0,pre:600,post:700}];
+    else if(b[0]==="s")out=[{t:"",u:0,pre:900}];
+    else if(b[0]==="g")out=[{t:"",u:0,pre:450}];
+    else if(b[0]==="p"){
+      const sp=window.Tate.speech(b[2]||""),S=sp.s,cuts=[0];
+      const END="。！？!?",CLOSE="」』）)";
+      for(let j=0;j<S.length;j++){
+        let e=-1;
+        if(END.includes(S[j])){e=j+1;while(e<S.length&&CLOSE.includes(S[e]))e++}
+        else if(S[j]==="」"||S[j]==="』")e=j+1;
+        if(e>0&&e<S.length&&e>cuts[cuts.length-1]){cuts.push(e);j=e-1}
+      }
+      cuts.push(S.length);
+      /* 長すぎる文は読点で分ける（長い文を一度に渡すと途中で止まるブラウザがあるため） */
+      const segs=[];
+      for(let q=0;q+1<cuts.length;q++){
+        let a=cuts[q];const z=cuts[q+1];
+        while(z-a>90){const r=S.lastIndexOf("、",a+90);const m=r>a+20?r+1:a+90;segs.push([a,m]);a=m}
+        segs.push([a,z]);
+      }
+      for(const [a,z] of segs){
+        const t=S.slice(a,z);if(!t.trim())continue;
+        let u=0;while(u<sp.off.length&&sp.off[u]<a)u++;
+        out.push({t,u,post:120});
+      }
+      if(out.length)out[out.length-1].post=380;
+    }
+    chunkCache.set(k,out);return out;
+  }
+  function jaVoices(){try{return SS.getVoices().filter(v=>/^ja/i.test(v.lang)||/日本語|Japanese/i.test(v.name))}catch(e){return[]}}
+  /* 声の選び方：なめらかな声（Natural・拡張など）を先に */
+  function voiceRank(v){return /Natural|Online|Neural|Premium|Enhanced|拡張/i.test(v.name)?0:v.localService?2:1}
+  function pickVoice(){
+    const vs=jaVoices(),saved=store.get("book:ttsVoice");
+    return vs.find(v=>v.name===saved)||vs.slice().sort((a,b)=>voiceRank(a)-voiceRank(b))[0]||null;
+  }
+  if(canSpeak)try{SS.getVoices()}catch(e){}
+  function ttsUi(){
+    ttsBox.classList.toggle("on",tts.on);
+    tPlay.textContent=!tts.on?"朗読":tts.paused?"▶ つづき":"Ⅱ 休む";
+    tPlay.setAttribute("aria-label",!tts.on?"このページから朗読する":tts.paused?"朗読のつづき":"朗読を一時停止");
+    tPlay.title=tPlay.getAttribute("aria-label");
+    tRate.textContent="速さ "+tts.rate.toFixed(1);tRate.setAttribute("aria-label","読む速さ "+tts.rate.toFixed(1)+"倍");
+  }
+  async function wake(on){
+    try{
+      if(on&&!tts.lock&&navigator.wakeLock){tts.lock=await navigator.wakeLock.request("screen");tts.lock.addEventListener("release",()=>{tts.lock=null})}
+      else if(!on&&tts.lock){const l=tts.lock;tts.lock=null;await l.release()}
+    }catch(e){}
+  }
+  const onVis=()=>{if(document.visibilityState==="visible"&&tts.on&&!tts.paused)wake(true)};
+  document.addEventListener("visibilitychange",onVis);
+  function silence(){tts.seq++;clearTimeout(tts.timer);clearTimeout(tts.restartT);try{if(SS.speaking||SS.pending)SS.cancel()}catch(e){}}
+  /* いま読む文（ブロックの終わりなら次のブロックへ） */
+  function curChunk(){
+    while(TEXT&&tts.k<TEXT.blocks.length){const cs=chunksOf(tts.k);if(tts.c<cs.length)return cs[tts.c];tts.k++;tts.c=0}
+    return null;
+  }
+  function nextPos(){
+    const cs=chunksOf(tts.k);
+    return tts.c+1<cs.length?[tts.k,cs[tts.c+1].u]:[tts.k+1,0];
+  }
+  /* 読んでいる所がいまのページになければ、めくる */
+  function follow(pos){
+    tts.mark={a:pos,b:nextPos()};
+    if(!PG)return;
+    const p=PG.find(pos),vis=spread?[cur,cur+1]:[cur];
+    if(vis.includes(p)||flip||(drag&&drag.on)){if(!anim)draw();return}
+    tts.auto=true;
+    if(p===cur+step()&&!anim)turn(1);else jump(p);
+  }
+  function speakNow(ch){
+    const my=++tts.seq;
+    if(!ch.t){tts.timer=setTimeout(()=>{if(my===tts.seq)advance()},ch.post||0);return}
+    const u=new SpeechSynthesisUtterance(fixRead(ch.t));
+    u.lang="ja-JP";const v=pickVoice();if(v)u.voice=v;u.rate=tts.rate;
+    u.onend=()=>{if(my!==tts.seq)return;tts.timer=setTimeout(()=>{if(my===tts.seq)advance()},ch.post||120)};
+    u.onerror=e=>{
+      if(my!==tts.seq)return;
+      if(e&&(e.error==="interrupted"||e.error==="canceled"))return;
+      if(e&&e.error==="not-allowed"){ttsStop();say("朗読を始められませんでした。もう一度「朗読」を押してください",5000);return}
+      tts.timer=setTimeout(()=>{if(my===tts.seq)advance()},300);
+    };
+    tts.u=u;
+    try{SS.speak(u)}catch(e){ttsStop();say("この端末では朗読が使えないようです",5000)}
+  }
+  /* now：ボタンを押した直後は、iPhone の決まりで間をおかずにすぐ話しはじめる */
+  function speakNext(now){
+    clearTimeout(tts.timer);
+    if(!tts.on||tts.paused||closed)return;
+    const ch=curChunk();
+    if(!ch){ttsStop();say("おしまいまで読みました",4000);return}
+    follow([tts.k,ch.u]);
+    if(now||!ch.pre)speakNow(ch);
+    else{const my=++tts.seq;tts.timer=setTimeout(()=>{if(my===tts.seq)speakNow(ch)},ch.pre)}
+  }
+  function advance(){tts.c++;speakNext(false)}
+  /* 位置 pos（[ブロック, 単位]）から読む。表紙・目次からなら本文の初めから */
+  function ttsStart(pos,now){
+    if(!TEXT)return;
+    if(!pos||pos[0]<0){const pg=PG&&PG.pages.find(p=>!p.cover&&p.start&&p.start[0]>=0);pos=pg?pg.start:[0,0]}
+    const cs=chunksOf(pos[0]);let c=0;
+    for(let j=0;j<cs.length;j++)if(cs[j].u<=pos[1])c=j;
+    silence();
+    tts.k=pos[0];tts.c=c;tts.on=true;tts.paused=false;tts.cur=cur;
+    if(!jaVoices().length&&!tts.toldVoice){tts.toldVoice=true;say("声が出ないときは、端末の設定で日本語の読み上げの声を入れてください",6000)}
+    wake(true);ttsUi();speakNext(now!==false);
+  }
+  function ttsStop(quiet){
+    if(!tts.on&&!quiet)return;
+    silence();tts.on=false;tts.paused=false;tts.mark=null;wake(false);
+    if(!closed){ttsUi();draw()}
+  }
+  function ttsMoved(){
+    if(tts.paused){
+      /* 休んでいるあいだにめくったら、つづきはそのページから */
+      const pg=PG&&PG.pages[cur];if(!pg)return;
+      let pos=pg.start;if(!pos||pos[0]<0){const q=PG.pages.find(p=>!p.cover&&p.start&&p.start[0]>=0);pos=q?q.start:[0,0]}
+      const cs=chunksOf(pos[0]);let c=0;for(let j=0;j<cs.length;j++)if(cs[j].u<=pos[1])c=j;
+      tts.k=pos[0];tts.c=c;tts.mark=null;return;
+    }
+    silence();
+    tts.restartT=setTimeout(()=>{if(tts.on&&!tts.paused&&PG&&PG.pages[cur])ttsStart(PG.pages[cur].start,false)},700);
+  }
+  tPlay.addEventListener("click",()=>{
+    if(!tts.on){const pg=PG&&PG.pages[cur];ttsStart(pg?pg.start:null,true);return}
+    if(tts.paused){tts.paused=false;wake(true);ttsUi();speakNext(true);return}
+    tts.paused=true;silence();wake(false);ttsUi();
+  });
+  tStop.addEventListener("click",()=>ttsStop());
+  tRate.addEventListener("click",()=>{
+    let i=RATES.findIndex(r=>Math.abs(r-tts.rate)<.01);i=(i+1)%RATES.length;
+    tts.rate=RATES[i];store.set("book:ttsRate",String(tts.rate));ttsUi();
+    if(tts.on&&!tts.paused){silence();speakNext(true)}
+  });
+  tVoice.addEventListener("click",()=>{
+    const vs=jaVoices();
+    if(!vs.length){say("この端末には、ほかの日本語の声がありません",4000);return}
+    const nowV=pickVoice(),i=Math.max(0,vs.findIndex(v=>nowV&&v.name===nowV.name)),nv=vs[(i+1)%vs.length];
+    store.set("book:ttsVoice",nv.name);say("声："+nv.name.replace(/\s*\(.*\)$/,""),3000);
+    if(tts.on&&!tts.paused){silence();speakNext(true)}
+  });
+  /* 読んでいる行の右に細い印 */
+  function markLines(){
+    const vis=spread?[[cur,ox+W],[cur+1,ox]]:[[cur,ox]],a=tts.mark.a,b=tts.mark.b;
+    ctx.save();ctx.fillStyle="rgba(190,110,30,.6)";
+    for(const [i,x0] of vis){
+      const pg=PG.pages[i];if(!pg||pg.cover)continue;
+      const ls=pg.lines.filter(l=>l.kind==="t"&&l.pos&&l.items.length);
+      ls.forEach((l,j)=>{
+        const nxt=j+1<ls.length?ls[j+1].pos:(PG.pages[i+1]&&PG.pages[i+1].start)||[1e9,0];
+        if(cmpPos(l.pos,b)>=0||cmpPos(nxt,a)<=0)return;
+        const sz=l.size,it0=l.items[0],it1=l.items[l.items.length-1];
+        const y0=oy+PG.P.mt+it0.y*sz,y1=oy+PG.P.mt+(it1.y+(it1.u.adv||1))*sz;
+        ctx.fillRect(x0+l.x+sz*.68,y0,Math.max(2,sz*.09),y1-y0);
+      });
+    }
+    ctx.restore();
+  }
+
   /* ---- 読み込み ---- */
   let outline=[],task=null;
   /* 本文データがあれば本文モード、なければ PDF */
-  const tateP=window.Tate?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="tate.js?v=5";s.onload=res;s.onerror=rej;document.head.append(s)});
+  const tateP=window.Tate?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="tate.js?v=6";s.onload=res;s.onerror=rej;document.head.append(s)});
   (opt.text?Promise.all([fetch(opt.text).then(r=>{if(!r.ok)throw 0;return r.json()}),tateP]).then(([data])=>data):Promise.reject()).then(data=>{
     if(closed)return;
     TEXT=data;doc={text:true};
     if(opt.cover)coverImg=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=opt.cover});
     fontsReady=loadFonts(data);
     stage.classList.add("text-mode");
+    ttsBox.hidden=!canSpeak;ttsUi();
     msg.remove();setTimeout(()=>{if(!closed)ui(false)},2600);
     zIn.setAttribute("aria-label","文字を大きく");zOut.setAttribute("aria-label","文字を小さく");zVal.setAttribute("aria-label","文字の大きさを元に戻す");
     zIn.title="文字を大きく";zOut.title="文字を小さく";zVal.title="文字の大きさを元に戻す";
@@ -681,7 +871,7 @@ function open(box,opt){
   requestAnimationFrame(()=>{if(TEXT||doc)layout()});
 
   return{close(){
-    closed=true;finishAnim();
+    ttsStop(true);closed=true;finishAnim();document.removeEventListener("visibilitychange",onVis);
     document.removeEventListener("keydown",onKey);window.removeEventListener("resize",onResize);if(ro)ro.disconnect();
     for(const e of cache.values())if(e.c)e.c.width=0;
     cache.clear();clearTimeout(zT);clearTimeout(uiT);host.classList.remove("ui-off");clearTimeout(hintT);try{if(task)task.destroy()}catch(e){}
