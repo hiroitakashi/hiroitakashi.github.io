@@ -770,7 +770,7 @@ function open(box,opt){
     if(!tts.toldVoice){
       tts.toldVoice=true;const v=pickVoice();
       if(!v)say("声が出ないときは、端末の設定で日本語の読み上げの声を入れてください",6000);
-      else if(!isMale(v))say("この端末には男性の日本語の声がないようです。iPhone は「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「日本語」で Otoya（拡張）を、パソコンは Edge で開くと自然な男性の声（Keita）で読めます",9000);
+      else if(!isMale(v))say("この端末には男性の日本語の声がないようです。iPhone は「設定」→「アクセシビリティ」→「リーダーと読み上げ」（古い iPhone は「読み上げコンテンツ」）→「声」→「日本語」で Otoya（拡張）を、パソコンは Edge で開くと自然な男性の声（Keita）で読めます",9000);
       else say("声："+voiceLabel(v),2500);
     }
     wake(true);ttsUi();speakNext(now!==false);
