@@ -637,3 +637,10 @@ html[data-page="top"] body::before{content:"";position:fixed;top:0;left:0;right:
 .works-toc .te{display:none}
 @media (max-width:520px){.works-toc{--bh:128px;--top:18px;--label:36px}.works-toc ol{grid-template-columns:repeat(auto-fill,minmax(calc(var(--bw) + 14px),1fr));padding:0 2px;border-left-width:8px;border-right-width:8px}.works-toc .tt{font-size:.74rem}}
 @media (min-width:900px){.works-toc{--bh:180px}}
+/* 映像工房：制作実績（2026-12-14） */
+.st-works{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin:0 0 14px;padding:0;list-style:none}
+.st-works figure{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px}
+.st-works a{display:block}
+.st-works img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.st-works figcaption{font-size:.88rem;line-height:1.6;margin:.6em 2px 0}
+.st-works figcaption b{display:block;font-family:var(--f-display);font-size:1rem}
