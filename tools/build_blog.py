@@ -30,9 +30,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POSTS = os.path.join(ROOT, 'blog', 'posts')
 SITE = 'https://hiroitakashi.github.io'
 FONTS = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Poiret+One&display=swap'
-NAV = [('novels.html', '廣居文庫', ''), ('songs.html', 'YM MUSIC', ''), ('photos.html', '写真', ''),
-       ('comments.html', 'コメント', ''), ('blog.html', 'ブログ', ''),
-       ('studio.html', '映像工房', '')]
+NAV = [('studio.html', '映像工房', ''), ('photos.html', '写真編集', ''), ('novels.html', '廣居文庫', ''),
+       ('songs.html', 'YM MUSIC', ''), ('blog.html', 'ブログ', ''), ('order.html', 'ご注文', ''),
+       ('comments.html', 'コメント', '')]
 
 CATS = ['話題', '釣り', '政治・経済']
 OPINION = '<p class="opinion">この記事は筆者・廣居隆史の個人的な意見です。事実の部分は末尾の「参考にした情報」に出典を載せています。</p>'
@@ -269,7 +269,7 @@ def build():
     items_rss = ''.join(f'<item><title>{esc(p["title"])}</title><link>{SITE}/blog/{p["slug"]}.html</link><guid>{SITE}/blog/{p["slug"]}.html</guid><pubDate>{rss_date(p["date"])}</pubDate><category>{esc(p["category"])}</category><description>{esc(p.get("description", ""))}</description></item>\n' for p in posts[:30])
     rss = f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Yellowman&#39;s Room ブログ</title><link>{SITE}/blog.html</link><atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/><description>{esc(bdesc)}</description><language>ja</language>\n{items_rss}</channel></rss>\n'
     open(os.path.join(ROOT, 'feed.xml'), 'w', encoding='utf-8').write(rss)
-    urls = ['', 'novels.html', 'songs.html', 'photos.html', 'comments.html', 'blog.html', 'studio.html'] + [f'blog/{p["slug"]}.html' for p in posts]
+    urls = ['', 'novels.html', 'songs.html', 'photos.html', 'comments.html', 'blog.html', 'studio.html', 'order.html'] + [f'blog/{p["slug"]}.html' for p in posts]
     today = datetime.date.today().isoformat()
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}/{u}</loc><lastmod>{(posts[[f"blog/{x["slug"]}.html" for x in posts].index(u)]["date"] if u.startswith("blog/") else today)}</lastmod></url>\n' for u in urls) + '</urlset>\n'
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(sm)

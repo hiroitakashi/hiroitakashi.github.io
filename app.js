@@ -115,7 +115,7 @@ if(window.FILE_PAGE==="top"){
 if(window.FILE_PAGE==="top"){
   const nav=$("nav.rooms");
   if(nav&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-    const EN={"novels.html":"NOVELS","songs.html":"SONGS","photos.html":"PHOTOS","comments.html":"COMMENTS","blog.html":"BLOG","studio.html":"STUDIO"};
+    const EN={"novels.html":"NOVELS","songs.html":"SONGS","photos.html":"PHOTOS","comments.html":"COMMENTS","blog.html":"BLOG","studio.html":"STUDIO","order.html":"ORDER"};
     const src=[...nav.querySelectorAll("a")].map(a=>({href:a.getAttribute("href"),ja:a.textContent.trim()}));
     const group=hidden=>{const g=el("div",{class:"mq-group"});if(hidden)g.setAttribute("aria-hidden","true");
       for(const s of src){const a=el("a",{href:s.href},[el("span",{class:"mq-ja",text:s.ja}),el("span",{class:"mq-en",text:EN[s.href]||""})]);if(hidden)a.tabIndex=-1;g.append(a)}return g};

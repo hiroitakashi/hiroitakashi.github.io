@@ -644,3 +644,11 @@ html[data-page="top"] body::before{content:"";position:fixed;top:0;left:0;right:
 .st-works img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .st-works figcaption{font-size:.88rem;line-height:1.6;margin:.6em 2px 0}
 .st-works figcaption b{display:block;font-family:var(--f-display);font-size:1rem}
+/* ご注文フォーム（2026-12-14） */
+.od-form{display:grid;gap:16px;max-width:640px}
+.od-form label{display:block;font-weight:500}
+.od-form .req{font-size:.72rem;font-weight:500;color:#fff;background:var(--shu);border-radius:3px;padding:.05em .5em;margin-left:.6em;justify-self:start;display:inline-block}
+.od-form input,.od-form select,.od-form textarea{display:block;margin-top:6px;font:inherit;font-size:16px;padding:.6em .7em;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.od-form textarea{resize:vertical;line-height:1.7}
+.od-note{font-size:.88rem;color:var(--muted);margin:0}
+.od-btn{font:inherit;font-weight:700;font-size:1.05rem;padding:.8em 1.6em;border:0;border-radius:999px;background:var(--ai);color:#fff;cursor:pointer;justify-self:start}
