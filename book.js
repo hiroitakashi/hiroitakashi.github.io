@@ -402,10 +402,13 @@ function open(box,opt){
   function animate(path,dur,ease,done){
     const t0=performance.now();
     anim={done,raf:0};
+    /* 描くところでエラーが出ても、めくりは必ず終わらせる（途中で止まると、めくれないままになるため） */
     const tick=now=>{
+      if(!anim)return;
       const t=Math.min(1,(now-t0)/dur);
-      flip.d=path(ease(t));draw();
-      if(t<1)anim.raf=requestAnimationFrame(tick);else{const a=anim;anim=null;a.done()}
+      let ok=true;
+      try{if(flip){flip.d=path(ease(t));draw()}}catch(err){ok=false}
+      if(t<1&&ok)anim.raf=requestAnimationFrame(tick);else{const a=anim;anim=null;a.done()}
     };
     anim.raf=requestAnimationFrame(tick);
   }
@@ -492,8 +495,18 @@ function open(box,opt){
   const local=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
   /* 画面の点 → 本の座標 */
   const toBook=(x,y)=>({x:(x-TX)/Z,y:(y-TY)/Z});
+  /* 指の記録を捨てる。指を離した知らせ（pointerup）が届かないことがあり（iPhone の端からのスワイプ、画面が消えた、
+     アプリを切り替えたなど）、残った記録のせいで次のタップが「2本指」と見なされ、メニューもページめくりも
+     効かなくなっていた（2026-12-16 本人の報告「本文中から目次や拡大などすべてが動かなくなる」） */
+  function resetPtrs(){
+    ptrs.clear();pinch=null;clearTimeout(uiT);lastTap=null;
+    if(drag&&drag.on&&flip&&!anim)settle(false);
+    drag=null;
+  }
   cv.addEventListener("pointerdown",e=>{
     if(!doc||(e.button&&e.button!==0))return;
+    /* 新しいタッチの最初の指（マウスは毎回）なら、前の記録は残り物なので捨てる */
+    if(e.isPrimary&&ptrs.size)resetPtrs();
     ptrs.set(e.pointerId,local(e));
     try{cv.setPointerCapture(e.pointerId)}catch(err){}
     if(ptrs.size===2){
@@ -566,6 +579,12 @@ function open(box,opt){
     if(Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<10)tap(g.sx,g.sy,g.bx,g.by);
   };
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  /* 指をつかまえていたのが外れた（離した知らせなしに）ときは、取り消しと同じに扱う */
+  cv.addEventListener("lostpointercapture",e=>{if(ptrs.has(e.pointerId))up({pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,type:"pointercancel"})});
+  /* 画面が隠れた・ほかへ移ったときも、指の記録を捨てる */
+  const onHide=()=>{if(document.visibilityState==="hidden")resetPtrs()};
+  document.addEventListener("visibilitychange",onHide);
+  window.addEventListener("blur",resetPtrs);
 
   /* x,y は画面の点、bx,by は本の座標 */
   async function tap(x,y,bx,by){
@@ -890,6 +909,7 @@ function open(box,opt){
 
   return{close(){
     ttsStop(true);closed=true;finishAnim();document.removeEventListener("visibilitychange",onVis);
+    document.removeEventListener("visibilitychange",onHide);window.removeEventListener("blur",resetPtrs);
     document.removeEventListener("keydown",onKey);window.removeEventListener("resize",onResize);if(ro)ro.disconnect();
     for(const e of cache.values())if(e.c)e.c.width=0;
     cache.clear();clearTimeout(zT);clearTimeout(uiT);host.classList.remove("ui-off");clearTimeout(hintT);try{if(task)task.destroy()}catch(e){}
