@@ -109,7 +109,7 @@ svg{position:absolute;left:0;top:0;width:148mm;height:210mm}
 .title{position:absolute;right:19mm;top:20mm;writing-mode:vertical-rl;color:#f4ecd8;font-weight:700;
   font-size:42pt;letter-spacing:.36em;text-shadow:0 0 7px rgba(0,0,0,.45)}
 .sub{position:absolute;right:42mm;top:24mm;writing-mode:vertical-rl;color:#e6d8bc;font-size:11pt;letter-spacing:.42em}
-.author{position:absolute;left:16mm;top:28mm;writing-mode:vertical-rl;color:#eadfc6;font-size:14pt;letter-spacing:.5em}
+.author{position:absolute;left:14mm;bottom:12mm;writing-mode:vertical-rl;color:#eadfc6;font-size:16pt;letter-spacing:.5em;text-shadow:0 0 5px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.6)}
 </style><body>
 <svg viewBox="0 0 148 210" preserveAspectRatio="none">
  <defs><radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff1cf"/><stop offset=".55" stop-color="#f6cf8a" stop-opacity=".9"/><stop offset="1" stop-color="#f6cf8a" stop-opacity="0"/></radialGradient></defs>
