@@ -1,0 +1,115 @@
+@page { size: 148mm 210mm; margin: 17mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Noto Serif CJK JP", serif; font-size: 10.2pt; line-height: 1.78; color: #222; text-align: justify; }
+:root { --ai: #1f3d5c; --ai2: #e8eef5; --shu: #b5432a; --kin: #9a7a3a; --sumi: #333; }
+h1, h2, h3, h4, .tag, .chap-head .no, table th, figcaption b, .tn, .tp { font-family: "Noto Sans CJK JP", sans-serif; }
+p { margin: 0 0 .55em; text-indent: 1em; }
+li p, td p, .legend p, .note, .lead, .chain, .quote, .sign, .cap { text-indent: 0; }
+ul, ol { margin: .2em 0 .7em; padding-left: 1.4em; }
+li { margin-bottom: .25em; }
+a { color: var(--ai); text-decoration: none; border-bottom: .5pt dotted var(--ai); word-break: break-all; }
+
+/* 前付け */
+section.front { break-before: page; }
+.fh { font-size: 15pt; color: var(--ai); border-bottom: 1.6pt solid var(--ai); padding-bottom: 2mm; margin: 0 0 5mm; letter-spacing: .12em; }
+.sign { text-align: right; margin-top: 4mm; }
+.legend { background: #f6f3ea; border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 2mm 0 4mm; font-size: 9.2pt; }
+.legend p { margin: .25em 0; padding-left: 3.6em; text-indent: -3.6em; }
+
+/* 目次 */
+.toc .ti { display: flex; align-items: baseline; border-bottom: .4pt dotted #b9b2a0; padding: 1.15mm 0; color: #222; }
+.toc .ti .tn { width: 15mm; flex: none; color: var(--shu); font-weight: 700; font-size: 9.2pt; }
+.toc .ti .tt { flex: 1; font-size: 10pt; }
+.toc .ti .tp { width: 9mm; text-align: right; font-size: 9.2pt; color: #555; }
+.toc .ti.sub .tn { color: var(--kin); }
+.toc .ti.sub .tt { font-size: 9.4pt; }
+
+/* 流れ図 */
+.flow { display: flex; align-items: stretch; gap: 1mm; margin: 3mm 0 5mm; }
+.fbox { flex: 1; background: var(--ai2); border-top: 2.2pt solid var(--ai); border-radius: 1.5mm; padding: 2mm 1.6mm; text-align: center; }
+.fbox b { display: block; font-family: "Noto Sans CJK JP"; color: var(--ai); font-size: 11pt; }
+.fbox span { display: block; font-size: 7pt; color: var(--shu); font-family: "Noto Sans CJK JP"; margin: .5mm 0 1mm; }
+.fbox small { display: block; font-size: 7.2pt; line-height: 1.45; text-align: left; }
+.farrow { align-self: center; color: var(--kin); font-size: 7pt; }
+
+/* 章 */
+section.chap { break-before: page; }
+.chap-head { background: var(--ai); color: #fff; margin: 0 0 4mm; padding: 4mm 5mm 3.5mm; border-radius: 0 0 3mm 0; position: relative; }
+.chap-head .no { display: inline-block; background: var(--shu); color: #fff; font-size: 9pt; font-weight: 700; padding: .6mm 2.4mm; border-radius: 1mm; letter-spacing: .1em; }
+.chap-head h1 { font-size: 15.5pt; line-height: 1.4; margin: 2mm 0 2mm; letter-spacing: .04em; }
+.chap-head .lead { font-size: 9pt; line-height: 1.65; color: #dfe7ef; margin: 0; }
+.point { border: 1pt solid var(--shu); border-radius: 2mm; padding: 2mm 3.5mm 1mm; margin: 0 0 5mm; background: #fdf6f2; break-inside: avoid; }
+.point h4 { margin: 0 0 1mm; color: var(--shu); font-size: 9.5pt; letter-spacing: .1em; }
+.point ul { margin: 0 0 1mm; font-size: 9.2pt; line-height: 1.6; }
+h2 { font-size: 12pt; color: var(--ai); border-left: 2.6mm solid var(--ai); border-bottom: .6pt solid #c3cfdc; padding: .3mm 0 .5mm 2.5mm; margin: 6mm 0 3mm; line-height: 1.45; break-after: avoid; }
+h3 { font-size: 10.6pt; color: var(--sumi); margin: 4.5mm 0 2mm; padding-left: 2mm; border-left: 1.2mm solid var(--kin); break-after: avoid; }
+.tag { display: inline-block; font-size: 6.8pt; font-weight: 700; line-height: 1; padding: .8mm 1.4mm .7mm; border-radius: .8mm; margin-left: 1mm; vertical-align: .25em; color: #fff; letter-spacing: .05em; text-indent: 0; }
+.tag.s { background: #2f6b4f; } .tag.k { background: #6a4c93; } .tag.d { background: #b07a1e; } .tag.h { background: #9a3b3b; } .tag.g { background: #3d6f99; }
+.legend .tag { margin: 0 1.2mm 0 0; vertical-align: .1em; }
+
+/* 表 */
+table.tbl { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.8pt; line-height: 1.55; }
+table.tbl th { background: var(--ai); color: #fff; font-weight: 700; padding: 1.1mm 1.6mm; text-align: left; font-size: 8.4pt; }
+table.tbl td { border-bottom: .5pt solid #ccd3db; padding: 1.1mm 1.6mm; vertical-align: top; }
+table.tbl tr:nth-child(even) td { background: #f4f6f9; }
+table.tbl td:first-child { white-space: nowrap; }
+table.tbl.small { font-size: 7.6pt; }
+table.tbl.small td:first-child { white-space: normal; min-width: 18mm; }
+table.tbl tr { break-inside: avoid; }
+
+/* 図 */
+figure.fig { margin: 3mm 0 4mm; break-inside: avoid; text-align: center; }
+figure.fig img { max-width: 100%; max-height: 92mm; border-radius: 1mm; box-shadow: 0 .4mm 1.2mm rgba(0,0,0,.25); }
+figure.fig img.narrow { max-height: 105mm; max-width: 78%; }
+figure.fig.wide img { max-height: 60mm; }
+figcaption { font-size: 8pt; line-height: 1.5; color: #555; margin-top: 1.6mm; text-align: left; }
+figcaption b { color: var(--shu); margin-right: 1.4mm; }
+.figrow { display: flex; gap: 3mm; break-inside: avoid; }
+.figrow figure.fig { flex: 1; margin: 2mm 0 3mm; }
+.figside { display: flex; gap: 4mm; align-items: flex-start; break-inside: avoid; margin: 2mm 0 3mm; }
+.figside img { width: 40mm; border-radius: 1mm; box-shadow: 0 .4mm 1.2mm rgba(0,0,0,.25); flex: none; }
+.figside p { font-size: 9.6pt; }
+.cap { font-size: 8pt; color: #555; }
+.cap b { color: var(--shu); font-family: "Noto Sans CJK JP"; }
+
+/* コラム・注・引用 */
+.column { background: #f6f1e4; border: .8pt solid #d8c9a3; border-radius: 2mm; padding: 2.5mm 4mm 1.5mm; margin: 4mm 0 5mm; font-size: 9.2pt; line-height: 1.7; break-inside: avoid; }
+.column h4 { margin: 0 0 1.5mm; font-size: 10pt; color: #7a5b22; }
+.note { font-size: 8.4pt; color: #555; line-height: 1.6; background: #f3f3f3; padding: 1.6mm 2.5mm; border-radius: 1mm; }
+.quote { margin: 2mm 4mm 3mm; padding: 2mm 4mm; border-left: 1pt solid var(--kin); background: #faf7ef; font-size: 9.6pt; }
+.chain { text-align: center; font-family: "Noto Sans CJK JP"; color: var(--ai); font-weight: 700; font-size: 9.6pt; background: var(--ai2); padding: 2mm; border-radius: 1.5mm; }
+.dl { margin: 4mm 0; padding: 2.5mm 3.5mm; border: 1pt dashed var(--ai); border-radius: 2mm; font-size: 8.6pt; line-height: 1.75; background: #f2f6fa; break-inside: avoid; }
+.dl b { color: var(--ai); font-family: "Noto Sans CJK JP"; }
+ol.todo { font-size: 9.2pt; }
+ol.todo li { margin-bottom: 1.3mm; }
+ul.refs { font-size: 8.6pt; line-height: 1.6; }
+
+/* 系図 */
+.tree { margin-top: 1mm; }
+.trow { display: flex; align-items: stretch; break-inside: avoid; }
+.tmain { width: 52mm; flex: none; position: relative; padding-bottom: 2.6mm; }
+.tmain::after { content: ""; position: absolute; left: 6mm; top: 0; bottom: 0; border-left: 1.2pt solid var(--ai); z-index: 0; }
+.trow.last .tmain::after { display: none; }
+.tbox { position: relative; z-index: 1; background: #fff; border: 1pt solid var(--ai); border-radius: 1.4mm; padding: .9mm 2mm; }
+.tbox b { font-family: "Noto Sans CJK JP"; color: var(--ai); font-size: 9.4pt; }
+.tbox small { display: block; font-size: 6.6pt; line-height: 1.4; color: #444; }
+.tbr { flex: 1; display: flex; align-items: flex-start; padding: 1.6mm 0 0 0; }
+.tbr span { position: relative; font-size: 7.2pt; line-height: 1.45; color: #5a4520; padding-left: 5mm; }
+.tbr span::before { content: ""; position: absolute; left: 0; top: .75em; width: 4mm; border-top: .8pt dashed var(--kin); }
+
+/* 縦書きの年表 */
+section.tatepage { break-before: page; height: 176mm; }
+.vbody { writing-mode: vertical-rl; height: 176mm; width: 100%; font-size: 9.4pt; line-height: 1.85; }
+.vbody .vh { font-size: 13pt; color: var(--ai); margin: 0 0 0 4mm; padding: 0 0 0 2mm; border-left: 1.6pt solid var(--ai); letter-spacing: .15em; }
+.vbody p { margin: 0; text-indent: 0; padding-top: 0; }
+.vbody p b { color: var(--shu); font-family: "Noto Sans CJK JP"; font-weight: 700; }
+.tcy { text-combine-upright: all; }
+
+/* 奥付 */
+section.colophon { break-before: page; height: 176mm; display: flex; align-items: flex-end; }
+section.colophon div { width: 100%; border-top: .8pt solid #999; padding-top: 4mm; font-size: 8.6pt; }
+section.colophon p { text-indent: 0; }
+section.colophon .ct { font-size: 13pt; font-family: "Noto Sans CJK JP"; color: var(--ai); }
+
+.mk { position:absolute; font-size:1px; color:#fff; opacity:.01; }

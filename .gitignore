@@ -2,3 +2,10 @@ blog/drafts/
 tools/kafu/book.html
 tools/kafu/raw.pdf
 tools/kafu/info.json
+tools/roots/book.html
+tools/roots/cover.html
+tools/roots/cover2.html
+tools/roots/cover.jpg
+tools/roots/*.pdf
+tools/roots/toc.json
+tools/roots/pages.json
