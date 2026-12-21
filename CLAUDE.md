@@ -176,3 +176,10 @@ Claude 上のアーティファクト https://claude.ai/artifact/DkeozbbydYfNz8M
 - 原稿の元は Claude Docs「令和版 廣居家譜考」（https://claude.ai/artifact/BZsJefRhc9txE4XmbhfKNd）。書き出した markdown を tools/kafu/src.md に置き、リポジトリの最上位で `python3 tools/kafu/build.py && python3 tools/kafu/render.py && python3 tools/kafu/finish.py`（PDF・表紙jpg 2つ・files/text-hiroikafu.json をまとめて作る。本文データは pdf_to_text.py を通さず build.py が markdown から直接作る）。直したら app.js の WORKS の `v` と各HTMLの `app.js?v=` を上げる。
 - 体裁：スマホ向けの文庫判（105×148mm）縦書き、1ページ表示・右綴じ、しおり付き。ノンブルと目次は算用数字、本文の数字は2桁まで縦中横・3桁以上は漢数字（一一八〇）。年代表は縦書きでは1行ずつ（西暦　年号　出来事）。
 - **読みはルビで**（本人の指示）：原稿の「漢字（かな）」は build.py がルビに変える（SUFFIX で親字の範囲を直す）。**宇佐美道正の「道正」は「みちまさ」**（本人の指示。YOMI_FIX と book.js の YOMI の hiroikafu）。
+
+## 廣居家のルーツ（2026-12-22〜）
+- 本人の依頼「これまでの資料で本にして。資料の画像も入れて教科書風横書きで見やすく。年表など必要に応じて縦書き。表紙に幸徳院の四基の墓の写真。米沢の地図はダウンロード出来る様にリンク、高解像度で廣居又五郎も読めるように。完成したら文庫で公開」。廣居文庫の本棚の末尾（id は hiroiroots）。**唯一の横書きの本**。
+- 元は Claude Docs「廣居家のルーツ」（https://claude.ai/artifact/7abaYnSVUcCxirMj8wmmCd）と『令和版 廣居家譜考』。本文は tools/roots/content.html（HTMLを直に書く。章は section.chap、印は span.tag s/k/d/h/g＝史料/系図/家伝/仮説/現地、図は figure.fig、コラムは div.column）。系図と縦書き年表のデータは tools/roots/build.py の TREE と NEN。画像は tools/roots/img/。
+- 作り直し：`cd tools/roots && python3 render.py && python3 finish.py`（A5横書き、表紙は画像に焼いて別PDF、目次のページ数は2回組んで入れる、しおり付き）→ 表紙jpg 2つを作り直し、app.js の WORKS の `v` と各HTMLの `app.js?v=` を上げる。本文データ（text json）は作らない（読書画面の縦組みにしないため）。
+- **横書きの本の読書画面**：WORKS に `ltr:true` を付けると、book.js が左綴じ（右から左へスワイプ・右側タップ・→キーで次へ）で PDF を表示する（画面を左右反転して描き、紙の絵だけもう一度反転、指の x も反転して渡す）。本文モード（tate.js）は使わない。
+- 城下絵図の高解像度画像は files/map-yonezawa-matagoro.jpg（大手門前の「廣居又五郎」、本人の画像そのまま1944px）、map-yonezawa-all.jpg（全図）、map-yonezawa-shimoyashiki.jpg（関興庵と「廣居図書 下屋敷」）。本の中（第4章・出典）と、作品紹介の下の `links`（app.js が ul.work-links で出す）からリンク。

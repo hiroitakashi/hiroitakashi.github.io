@@ -63,6 +63,15 @@ function open(box,opt){
   const stage=mk("div","book-stage"),cv=mk("canvas"),msg=mk("div","book-msg","読み込み中…");
   cv.setAttribute("role","img");cv.setAttribute("aria-label","『"+(opt.title||"")+"』");
   stage.append(cv,msg);
+  /* 横書き・左綴じの本（opt.ltr）：画面を左右反転して描き、紙の絵だけもう一度反転して正しく見せる。
+     指やマウスの x も反転して渡すので、めくり・タップ・ずらしは縦書きと同じ処理のまま左綴じになる */
+  const LTR=!!opt.ltr;
+  if(LTR){
+    cv.style.transform="scaleX(-1)";
+    const _ael=cv.addEventListener.bind(cv);
+    cv.addEventListener=(t,f,o)=>_ael(t,/pointer/.test(t)?e=>{const r=cv.getBoundingClientRect();
+      f(new Proxy(e,{get:(ob,k)=>k==="clientX"?r.left+r.right-ob.clientX:(typeof ob[k]==="function"?ob[k].bind(ob):ob[k])}))}:f,o);
+  }
   const foot=mk("div","book-foot");
   const bNext=mk("button","book-btn next","‹ 次へ"),bPrev=mk("button","book-btn prev","前へ ›");
   bNext.type=bPrev.type="button";
@@ -70,8 +79,9 @@ function open(box,opt){
   const pg=mk("span","book-pg","");
   const tocSel=mk("select","book-toc");tocSel.setAttribute("aria-label","目次");tocSel.hidden=true;
   const mid=mk("div","book-mid");mid.append(range,pg,tocSel);
-  foot.append(bNext,mid,bPrev);
-  const hint=mk("div","book-hint","左から右へスワイプで次のページ");
+  if(LTR){bNext.textContent="次へ ›";bPrev.textContent="‹ 前へ";range.dir="ltr";foot.append(bPrev,mid,bNext)}
+  else foot.append(bNext,mid,bPrev);
+  const hint=mk("div","book-hint",LTR?"右から左へスワイプで次のページ":"左から右へスワイプで次のページ");
   /* 拡大・縮小のボタン（大きめ） */
   const zoomBox=mk("div","book-zoom"),zIn=mk("button","zin","＋"),zVal=mk("button","zval","100%"),zOut=mk("button","zout","－");
   zIn.type=zVal.type=zOut.type="button";
@@ -86,7 +96,7 @@ function open(box,opt){
   box.append(stage,foot,hint);
   let hintT=0;
   const say=(t,ms)=>{hint.textContent=t;hint.classList.remove("off");clearTimeout(hintT);hintT=setTimeout(()=>hint.classList.add("off"),ms||3800)};
-  say("左から右へスワイプで次のページ。真ん中をタップでメニュー",4200);
+  say(LTR?"右から左へスワイプで次のページ。真ん中をタップでメニュー":"左から右へスワイプで次のページ。真ん中をタップでメニュー",4200);
   if(opt.note)setTimeout(()=>{if(!closed)say(opt.note,8000)},4600);
 
   const ctx=cv.getContext("2d");
@@ -238,9 +248,11 @@ function open(box,opt){
   }
 
   function pic(c,x,y){
-    if(!c._full){ctx.drawImage(c,x,y,W,H);return}
-    const s=Math.min(W/c.width,H/c.height),w=c.width*s,h=c.height*s;
-    ctx.drawImage(c,x+(W-w)/2,y+(H-h)/2,w,h);
+    if(LTR){ctx.save();ctx.translate(2*x+W,0);ctx.scale(-1,1)}
+    if(!c._full)ctx.drawImage(c,x,y,W,H);
+    else{const s=Math.min(W/c.width,H/c.height),w=c.width*s,h=c.height*s;
+      ctx.drawImage(c,x+(W-w)/2,y+(H-h)/2,w,h)}
+    if(LTR)ctx.restore();
   }
   /* 余白を詰める範囲を決める：ページをいくつか小さく描いて、文字（濃い点）のある範囲を合わせ、少し余裕を足す */
   async function findCrop(){
@@ -485,7 +497,7 @@ function open(box,opt){
   zVal.addEventListener("click",()=>TEXT?changeFont(0,fsDefault()):setZoom(1));
   stage.addEventListener("wheel",e=>{
     if(!doc)return;
-    const r=cv.getBoundingClientRect(),fx=e.clientX-r.left,fy=e.clientY-r.top;
+    const r=cv.getBoundingClientRect(),fx=LTR?r.right-e.clientX:e.clientX-r.left,fy=e.clientY-r.top;
     if(e.ctrlKey){e.preventDefault();if(TEXT){const t=performance.now();if(t-wheelT>250){wheelT=t;changeFont(e.deltaY<0?1:-1)}return}setZoom(Z*Math.exp(-e.deltaY*.01),fx,fy,true);return}
     if(Z>1){e.preventDefault();TX-=e.deltaX;TY-=e.deltaY;clampPan();draw()}
   },{passive:false});
@@ -598,6 +610,7 @@ function open(box,opt){
     }
     /* 目次などのページ内リンク */
     const hit=spread?(bx>=ox+W?{i:cur,px:bx-ox-W}:{i:cur+1,px:bx-ox}):{i:cur,px:bx-ox};
+    if(LTR)hit.px=W-hit.px;
     const py=by-oy;
     if(hit.i<N&&hit.px>=0&&hit.px<=W&&py>=0&&py<=H){
       const to=await linkAt(hit.i,crop.x+hit.px/W*crop.w,crop.y+py/H*crop.h);
@@ -641,8 +654,9 @@ function open(box,opt){
     if(e.key==="+"||e.key===";"||e.key==="="){e.preventDefault();TEXT?changeFont(1):stepZoom(1);return}
     if(e.key==="-"||e.key==="_"){e.preventDefault();TEXT?changeFont(-1):stepZoom(-1);return}
     if(e.key==="0"){e.preventDefault();TEXT?changeFont(0,fsDefault()):setZoom(1);return}
-    if(e.key==="ArrowLeft"||e.key==="PageDown"||(e.key===" "&&!e.shiftKey)){e.preventDefault();turn(1)}
-    else if(e.key==="ArrowRight"||e.key==="PageUp"||(e.key===" "&&e.shiftKey)){e.preventDefault();turn(-1)}
+    const NK=LTR?"ArrowRight":"ArrowLeft",PK=LTR?"ArrowLeft":"ArrowRight";
+    if(e.key===NK||e.key==="PageDown"||(e.key===" "&&!e.shiftKey)){e.preventDefault();turn(1)}
+    else if(e.key===PK||e.key==="PageUp"||(e.key===" "&&e.shiftKey)){e.preventDefault();turn(-1)}
     else if(e.key==="Home"){e.preventDefault();jump(0)}
     else if(e.key==="End"){e.preventDefault();jump(N-1)}
   };
