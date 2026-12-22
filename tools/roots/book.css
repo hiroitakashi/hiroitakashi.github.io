@@ -113,3 +113,10 @@ section.colophon p { text-indent: 0; }
 section.colophon .ct { font-size: 13pt; font-family: "Noto Sans CJK JP"; color: var(--ai); }
 
 .mk { position:absolute; font-size:1px; color:#fff; opacity:.01; }
+
+ul.lineage { list-style: none; padding-left: 0; font-size: 9pt; line-height: 1.7; break-inside: avoid; }
+ul.lineage ul { list-style: none; padding-left: 5mm; border-left: .6pt solid var(--ai); margin: .2em 0 .3em 1.5mm; }
+ul.lineage li { margin: .15em 0; }
+table.tbl.kei td:first-child { min-width: 0; white-space: nowrap; text-align: center; }
+table.tbl.kei td:nth-child(2) { white-space: normal; }
+h2, h3 { break-after: avoid; }

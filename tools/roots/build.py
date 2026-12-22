@@ -31,8 +31,9 @@ TREE = [
  ('忠起', '図書。江戸家老・奉行。平分領の家格を得る', ''),
  ('忠通', '図書。江戸家老・奉行。鷹山書状の宛先', ''),
  ('忠精（養）', '出雲。実は毛利家。奉行。〜1851', '満敬（次男、須田家を継ぐ）'),
- ('忠益（養）', '満吉・図書。実は松木家。江戸家老。〜1866', '忠善（早世）'),
- ('忠享（養）', '徳丸。実は本庄昌長の次男。鮎貝へ移る。〜1900', ''),
+ ('忠益（養）', '満吉・図書。実は松木家。江戸家老。〜1866', ''),
+ ('忠善', '宮吉。1861年家督、翌1862年に没', ''),
+ ('忠享（養）', '徳丸。実は本庄昌長の次男。1862年相続、のち鮎貝へ移る。〜1900', ''),
  ('忠一', '小学校の校長。系図一巻を所蔵（1941年）', ''),
 ]
 rows = []
@@ -80,6 +81,7 @@ NEN = [
  ('天保14年（1843）', '忠精、奉行となる'),
  ('嘉永4年（1851）', '忠精没する。次男が須田家を継ぐ'),
  ('嘉永5年（1852）', '忠益、遺跡を継ぐ'),
+ ('文久2年（1862）', '忠善が没し、本庄家から徳丸（忠享）が相続'),
  ('慶応4年（1868）', '戊辰戦争。広居新右エ門、一之大隊二番隊の隊頭'),
  ('明治4年（1871）', '廃藩置県、米沢藩なくなる'),
  ('明治14年（1881）', '本家の忠享（徳丸）、鮎貝へ移る'),
@@ -101,7 +103,7 @@ if cur: pages.append(cur)
 nen_html = []
 for pi, pg in enumerate(pages):
     items = ''.join(f'<p><b>{tate(y)}</b>　{tate(e)}</p>' for y, e in pg)
-    head = '<h1 class="vh">資料3　廣居家年表</h1>' if pi == 0 else ''
+    head = '<h1 class="vh">資料4　廣居家年表</h1>' if pi == 0 else ''
     nen_html.append(f'<section class="tatepage"{" id=\"nenpyo\"" if pi == 0 else ""}><div class="vbody">{head}{items}</div></section>')
 body = body.replace('__NENPYO__', '\n'.join(nen_html))
 
@@ -111,7 +113,7 @@ toc = []
 for sid, no, t1, t2 in heads:
     title = t1 or t2
     toc.append((sid, no, title))
-toc.insert([i for i, x in enumerate(toc) if x[0] == 'kadai'][0], ('nenpyo', '資料3', '廣居家年表（縦書き）'))
+toc.insert([i for i, x in enumerate(toc) if x[0] == 'kadai'][0], ('nenpyo', '資料4', '廣居家年表（縦書き）'))
 json.dump(toc, open(os.path.join(D, 'toc.json'), 'w'), ensure_ascii=False)
 pn = {}
 if os.path.exists(os.path.join(D, 'pages.json')):
