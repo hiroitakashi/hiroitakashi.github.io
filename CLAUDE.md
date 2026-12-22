@@ -187,3 +187,4 @@ Claude 上のアーティファクト https://claude.ai/artifact/DkeozbbydYfNz8M
 ## 独立サイト「廣居家のルーツ」（hiroi-roots/、2026-12-23〜）
 - 本人の依頼「廣居家ルーツのページを今のウェブサイトとは別に独立したサイトで」。https://hiroitakashi.github.io/hiroi-roots/ で公開。Yellowman's Room とはデザインもメニューも別（style.css・app.js は使わない）。
 - 本文・系図・年表は本の原稿 tools/roots/（content.html、build.py の TREE と NEN）から取る。直したら `python3 tools/roots-site/build.py` で hiroi-roots/index.html を作り直す（index.html は手で直さない）。画像は hiroi-roots/img/。
+- **謙信公のお体は「御尊骸」と書く**（本人の指示、2026-12-23「上杉にとっては神の様な存在。ただの遺骸ではない」）。「遺骸」とは書かず、「謙信公の御尊骸をお移しする」のように敬って書く。史料の引用（「謙信公尊骸」）は原文のまま。
