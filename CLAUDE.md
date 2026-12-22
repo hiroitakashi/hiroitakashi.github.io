@@ -183,3 +183,7 @@ Claude 上のアーティファクト https://claude.ai/artifact/DkeozbbydYfNz8M
 - 作り直し：`cd tools/roots && python3 render.py && python3 finish.py`（A5横書き、表紙は画像に焼いて別PDF、目次のページ数は2回組んで入れる、しおり付き）→ 表紙jpg 2つを作り直し、app.js の WORKS の `v` と各HTMLの `app.js?v=` を上げる。本文データ（text json）は作らない（読書画面の縦組みにしないため）。
 - **横書きの本の読書画面**：WORKS に `ltr:true` を付けると、book.js が左綴じ（右から左へスワイプ・右側タップ・→キーで次へ）で PDF を表示する（画面を左右反転して描き、紙の絵だけもう一度反転、指の x も反転して渡す）。本文モード（tate.js）は使わない。
 - 城下絵図の高解像度画像は files/map-yonezawa-matagoro.jpg（大手門前の「廣居又五郎」、本人の画像そのまま1944px）、map-yonezawa-all.jpg（全図）、map-yonezawa-shimoyashiki.jpg（関興庵と「廣居図書 下屋敷」）。本の中（第4章・出典）と、作品紹介の下の `links`（app.js が ul.work-links で出す）からリンク。
+
+## 独立サイト「廣居家のルーツ」（hiroi-roots/、2026-12-23〜）
+- 本人の依頼「廣居家ルーツのページを今のウェブサイトとは別に独立したサイトで」。https://hiroitakashi.github.io/hiroi-roots/ で公開。Yellowman's Room とはデザインもメニューも別（style.css・app.js は使わない）。
+- 本文・系図・年表は本の原稿 tools/roots/（content.html、build.py の TREE と NEN）から取る。直したら `python3 tools/roots-site/build.py` で hiroi-roots/index.html を作り直す（index.html は手で直さない）。画像は hiroi-roots/img/。
