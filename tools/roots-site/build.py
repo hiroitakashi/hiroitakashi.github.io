@@ -114,6 +114,7 @@ home=f'''<section class="view home" id="top" data-t="">
 .eras a:hover{{background:var(--moss)}}.eras b{{display:block;font:700 30px/1.2 var(--mi)}}.eras i{{font-style:normal;color:var(--shu);font-weight:700;font-size:15px}}.eras span{{display:block;margin-top:8px;font-size:15px;line-height:1.7}}
 .sc{{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 52px;align-items:center;padding-block:46px}}
 .sc:nth-of-type(even) .im{{order:2}}.sc img{{display:block;width:100%;height:auto;max-height:430px;object-fit:cover}}
+.sc figure{{margin:0}}.sc figure+figure{{margin-top:20px}}
 .sc h2{{font-size:clamp(25px,3vw,34px);margin:0 0 12px;line-height:1.45}}.sc p{{margin:0 0 16px}}
 .doors{{background:var(--deep);color:#f3f5ef;margin-top:30px}}.doors .w{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 30px;padding-block:34px}}
 .doors a{{color:inherit;text-decoration:none;padding:14px 0;border-top:1px solid #64806f}}.doors b{{display:block;font:700 23px/1.4 var(--mi)}}.doors a:hover b{{text-decoration:underline}}.doors span{{font-size:15px;color:#cdd8cf}}
@@ -125,7 +126,7 @@ home=f'''<section class="view home" id="top" data-t="">
 <div class="w">
 <section class="sc"><div class="im"><img src="img/joudai.jpg" width="800" height="635" alt="「御城代」の項の写本" loading="lazy"></div><div><h2>謙信公の御尊骸をお移しした又五郎忠佳</h2><p>慶長3年（1598）、上杉家は越後から会津へ移された。春日山に祀られていた謙信公の御尊骸をお移しする総督に選ばれたのが、廣居又五郎忠佳である。藩の記録は、御城代が御堂を預かるわけをここから説き起こしている。</p><a class="btn" href="#c4">第4章を読む</a></div></section>
 <section class="sc"><div class="im"><img src="img/yozan.jpg" width="1800" height="595" alt="上杉鷹山の書状" loading="lazy"></div><div><h2>上杉鷹山が廣居図書に宛てた手紙</h2><p>寛政6年（1794）、鷹山は江戸家老の廣居図書忠通に書状を送った。莅戸善政を奉行に、という図書の推挙をよしとする内容である。原本は米沢市上杉博物館に残る。</p><a class="btn" href="#c7">第7章を読む</a></div></section>
-<section class="sc"><div class="im"><img src="img/kankoan.jpg" width="1500" height="844" alt="関興庵の廣居家旧墓地" loading="lazy"></div><div><h2>「永代家老職」の標柱が立つ墓所</h2><p>関興庵、幸徳院、龍言寺。米沢に残る3か所の墓所を訪ね、系図や戸籍の記録と照らし合わせた。</p><a class="btn" href="#c8-5">墓所の調査を読む</a></div></section>
+<section class="sc"><div class="im"><figure><img src="img/eidai.jpg" width="1500" height="844" alt="後ろから見た標柱。永代家老職の文字が見える" loading="lazy"><figcaption>後ろから。標柱に「永代家老職」の文字が見える</figcaption></figure><figure><img src="img/kankoan.jpg" width="1500" height="844" alt="正面から見た関興庵の廣居家旧墓地" loading="lazy"><figcaption>正面から。「上杉藩侍組　廣居家旧墓地」とある</figcaption></figure></div><div><h2>「永代家老職」の標柱が立つ墓所</h2><p>米沢の関興庵にある廣居家の旧墓地。「永代家老職」の文字は標柱の裏側にあり、後ろへ回ると読める。</p><p>関興庵、幸徳院、龍言寺。米沢に残る3か所の墓所を訪ね、系図や戸籍の記録と照らし合わせた。</p><a class="btn" href="#c8-5">墓所の調査を読む</a></div></section>
 </div>
 <nav class="doors" aria-label="資料"><div class="w"><a href="#keizu"><b>系図</b><span>本家と4つの分家</span></a><a href="#hito"><b>人物</b><span>名前や役職でさがす</span></a><a href="#nenpyo"><b>年表</b><span>縦書きの巻物で</span></a><a href="#shiryo"><b>絵図と史料</b><span>城下絵図を拡大して見る</span></a></div></nav>
 </section>'''
