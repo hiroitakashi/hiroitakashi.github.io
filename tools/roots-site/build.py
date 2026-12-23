@@ -62,6 +62,9 @@ for i,c in enumerate(CH):
     chs.append(view(c,t,l,two(b,toc,f'<nav class="pn" aria-label="前後の章">{pv}{nx}</nav>'),f'{no}　{ERA[c]}'))
 # はじめに
 hb,_=body('hajime',secs['hajime'])
+KAFU='https://hiroitakashi.github.io/novels.html#w-hiroikafu'  # 廣居文庫の『令和版 廣居家譜考』
+assert '書き残した『廣居家譜考』' in hb
+hb=hb.replace('書き残した『廣居家譜考』',f'書き残した『<a href="{KAFU}">廣居家譜考</a>』',1)
 hajime=view('hajime','このサイトの読み方','',f'<div class="w"><article class="txt">{hb}</article></div>')
 # 歩み
 gb=secs['gaikan']; feats=re.search(r'<ul>.*?</ul>',gb,re.S)[0]
