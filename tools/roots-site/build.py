@@ -104,7 +104,7 @@ shiryo=view('shiryo','絵図と史料','米沢城下絵図、藩の記録、書�
 kb,_=body('kadai',secs['kadai']); sb,_=body('shutten',secs['shutten'])
 sb=sb[:sb.index('<h3>関連する本')]
 kadai=view('kadai','これから確かめること',head('kadai')[2],f'<div class="w"><article class="txt">{kb}</article></div>')
-shutten=view('shutten','出典と資料','',f'''<div class="w"><article class="txt">{sb}<h3>本で読む</h3><ul><li><a href="https://hiroitakashi.github.io/files/pdf-hiroiroots.pdf">『廣居家のルーツ』（PDF、83ページ）</a></li><li><a href="https://hiroitakashi.github.io/files/pdf-hiroikafu.pdf">『令和版 廣居家譜考』（PDF、縦書き）</a></li></ul></article></div>''')
+shutten=view('shutten','出典と資料','',f'''<div class="w"><article class="txt">{sb}<h3>本で読む</h3><ul><li><a href="https://hiroitakashi.github.io/files/pdf-hiroiroots.pdf">『廣居家のルーツ』（PDF、84ページ）</a></li><li><a href="https://hiroitakashi.github.io/files/pdf-hiroikafu.pdf">『令和版 廣居家譜考』（PDF、縦書き）</a></li></ul></article></div>''')
 home=f'''<section class="view home" id="top" data-t="">
 <style>
 .hero{{position:relative;background:#101a15;color:#f3f5ef;overflow:hidden}}
