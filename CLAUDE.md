@@ -197,6 +197,12 @@ Claude 上のアーティファクト https://claude.ai/artifact/DkeozbbydYfNz8M
 - **横書きの本の読書画面**：WORKS に `ltr:true` を付けると、book.js が左綴じ（右から左へスワイプ・右側タップ・→キーで次へ）で PDF を表示する（画面を左右反転して描き、紙の絵だけもう一度反転、指の x も反転して渡す）。本文モード（tate.js）は使わない。
 - 城下絵図の高解像度画像は files/map-yonezawa-matagoro.jpg（大手門前の「廣居又五郎」、本人の画像そのまま1944px）、map-yonezawa-all.jpg（全図）、map-yonezawa-shimoyashiki.jpg（関興庵と「廣居図書 下屋敷」）。本の中（第4章・出典）と、作品紹介の下の `links`（app.js が ul.work-links で出す）からリンク。
 
+## Kindle出版（KDP）（2027-01-02〜）
+- 1冊目は『鉄舟まかり通る』（id は tesshu）、**KDPセレクトに入れる**（本人の指示）。セレクトの本はほかで電子版を配れないので、files/pdf-<id>.pdf と files/text-<id>.json を外す（**登録しているあいだは戻さないこと**）。表紙と紹介文は残す。原本は git の履歴（f071eb1）にある。
+- app.js の WORKS では `pdf` を消して `kindle:""`（「Kindle版を準備中です。」と出る）。発売されたら `kindle:"AmazonのURL"` を入れる。
+- Kindle用ファイルは tools/kdp/build_epub.py（本文とPDFを外す前に動かす）。**できたファイルはこのリポジトリに置かない**（置くと公開される）。
+- KDPではAIが作った文章・表紙は「AI生成」の申告が必要。口座・税・パスワードの入力は本人がする。
+
 ## 独立サイト「廣居家のルーツ」（hiroi-roots/、2026-12-23〜）
 - 本人の依頼「廣居家ルーツのページを今のウェブサイトとは別に独立したサイトで」。https://hiroitakashi.github.io/hiroi-roots/ で公開。Yellowman's Room とはデザインもメニューも別（style.css・app.js は使わない）。
 - 本文・系図・年表は本の原稿 tools/roots/（content.html、build.py の TREE と NEN）から取る。直したら `python3 tools/roots-site/build.py` で hiroi-roots/index.html を作り直す（index.html は手で直さない）。画像は hiroi-roots/img/。
