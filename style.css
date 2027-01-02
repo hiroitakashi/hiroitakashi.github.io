@@ -657,3 +657,6 @@ html[data-page="top"] body::before{content:"";position:fixed;top:0;left:0;right:
 .work-links li{margin:.25em 0}
 .work-links a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
 .work-links a::before{content:"▸ ";opacity:.7}
+
+/* 本棚の題名：「鑑真　天平の灯」のような長い題は、空きや「・」の所で改行する（2027-01-02） */
+.works-toc .tt{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
