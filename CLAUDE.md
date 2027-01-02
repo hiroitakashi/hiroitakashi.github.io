@@ -198,7 +198,7 @@ Claude 上のアーティファクト https://claude.ai/artifact/DkeozbbydYfNz8M
 - 城下絵図の高解像度画像は files/map-yonezawa-matagoro.jpg（大手門前の「廣居又五郎」、本人の画像そのまま1944px）、map-yonezawa-all.jpg（全図）、map-yonezawa-shimoyashiki.jpg（関興庵と「廣居図書 下屋敷」）。本の中（第4章・出典）と、作品紹介の下の `links`（app.js が ul.work-links で出す）からリンク。
 
 ## Kindle出版（KDP）（2027-01-02〜）
-- 1冊目は『鉄舟まかり通る』（id は tesshu）、**KDPセレクトに入れる**（本人の指示）。セレクトの本はほかで電子版を配れないので、files/pdf-<id>.pdf と files/text-<id>.json を外す（**登録しているあいだは戻さないこと**）。表紙と紹介文は残す。原本は git の履歴（f071eb1）にある。
+- 1冊目は『鉄舟まかり通る』（id は tesshu）、**KDPセレクトに入れる**（本人の指示）。セレクトの本はほかで電子版を配れないので、files/pdf-<id>.pdf と files/text-<id>.json を外す（**登録しているあいだは戻さないこと**）。表紙と紹介文は残す。原本は git の履歴からも本人の指示で消した（2027-01-02、全ブランチの履歴を書き換え）。原本のPDF・Kindle用ファイルは本人に渡してある。この日より前に取った古い写し（clone）からは push・merge しないこと（消した2ファイルが戻ってしまう）。取り直して使う。
 - app.js の WORKS では `pdf` を消して `kindle:""`（「Kindle版を準備中です。」と出る）。発売されたら `kindle:"AmazonのURL"` を入れる。
 - Kindle用ファイルは tools/kdp/build_epub.py（本文とPDFを外す前に動かす）。**できたファイルはこのリポジトリに置かない**（置くと公開される）。
 - KDPではAIが作った文章・表紙は「AI生成」の申告が必要。口座・税・パスワードの入力は本人がする。
